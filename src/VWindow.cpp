@@ -319,7 +319,7 @@ VWindow::VWindow(Renderer* gRenderer) : GameStatus(gRenderer, VWINDOW)
 	grapherSettings.zScaling = 1.0;
 
 	grapherSettings.yawAngle = 45.0;
-	grapherSettings.pitchAngle = 45.0;
+	grapherSettings.pitchAngle = 35.0;  // ~arctan(1/sqrt(2)) for isometric view
 
 	grapherSettings.xCameraPos = 0.0;
 	grapherSettings.yCameraPos = 0.0;

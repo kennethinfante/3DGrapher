@@ -362,3 +362,8 @@ Not worth it:
 The old clipping code clipped each endpoint independently — after clipping x1 to the screen edge, the new y1 could end up off-screen but was never re-checked. This caused lines to extend to wrong coordinates (the artifacts you saw).
 
 The new Cohen-Sutherland algorithm iteratively clips against all 4 edges until both endpoints are inside the screen or the line is fully rejected. Try Sqrt(x^2+y^2)-3 again — the artifacts at the cone's cut edge should be gone.
+
+## True Isometric
+Try this build. The gizmo should now show all 3 axes clearly with roughly equal spacing — the standard isometric view from (1,1,1) direction. The pitch is now 35° (mathematically correct isometric angle) instead of 45° (which was too steep, looking more downward than isometric).
+
+If it still doesn't look right, can you take a photo of the gizmo? That'll help me debug the exact projection.
