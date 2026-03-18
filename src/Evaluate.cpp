@@ -2,12 +2,13 @@
 
 float Evaluate::Eval(uString& equation, const float& x, const float& y, int* epos)
 {
-	unsigned char s[400];
-	sprintf((char*)s, "(0*((X=(x=%f))+(Y=(y=%f))))+%s", x, y, equation.GetText());
+	// Set x/y values directly in EVALD's constants table.
+	// This avoids sprintf with %f which crashes on gint/SH4.
+	SetXY((double)x, (double)y);
 
 	double result;
 
-	(void)!EvaluateD((char*)s, &result, epos);
+	(void)!EvaluateD((char*)equation.GetText(), &result, epos);
 
 	return float(result);
 }

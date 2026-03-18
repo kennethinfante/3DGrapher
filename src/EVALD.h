@@ -61,6 +61,7 @@ static const char *ErrMsgs[] = {"OK",
                 "Empty expression"
                 };
 int EvaluateD(char *e,double *res,int *epos);
+void SetXY(double x, double y);
 int GetNumArgs(int idx);
 char *GetFuncs(int idx);
 char *GetConst(int idx);

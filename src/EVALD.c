@@ -8,11 +8,99 @@
 
 // (C)1995, 1999, C. Bond. All rights reserved.
 
-#include <stdlib.h>
 #include <string.h>
 #include <math.h>
-#include <ctype.h>
-#include <errno.h>
+
+/*
+ * Replace <ctype.h>, <stdlib.h>'s strtod/atof, and <errno.h> with
+ * manual implementations. Newlib's strtod/atof/isalnum etc. internally
+ * use a ctype lookup table (__ctype_ptr__) that is not initialized in
+ * gint's freestanding environment, causing TLB miss crashes (TEA: c0080000).
+ */
+
+/* ctype replacements */
+static int my_isalnum(int c) {
+	return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
+}
+static int my_isdigit(int c) {
+	return (c >= '0' && c <= '9');
+}
+static int my_isspace(int c) {
+	return (c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v');
+}
+#define isalnum(c) my_isalnum(c)
+
+/* errno replacement */
+static int my_errno;
+#define errno my_errno
+#define EDOM   33
+#define ERANGE 34
+
+/* strtod replacement that does not use ctype lookup tables */
+static double my_strtod(const char *s, char **endptr) {
+	double result = 0.0;
+	double fraction = 0.0;
+	int sign = 1;
+	int exp_sign = 1;
+	int exponent = 0;
+	int has_digits = 0;
+	const char *start = s;
+
+	/* skip whitespace */
+	while (my_isspace(*s)) s++;
+
+	/* sign */
+	if (*s == '-') { sign = -1; s++; }
+	else if (*s == '+') { s++; }
+
+	/* integer part */
+	while (my_isdigit(*s)) {
+		result = result * 10.0 + (*s - '0');
+		s++;
+		has_digits = 1;
+	}
+
+	/* fractional part */
+	if (*s == '.') {
+		double place = 0.1;
+		s++;
+		while (my_isdigit(*s)) {
+			result += (*s - '0') * place;
+			place *= 0.1;
+			s++;
+			has_digits = 1;
+		}
+	}
+
+	/* exponent */
+	if (has_digits && (*s == 'e' || *s == 'E')) {
+		s++;
+		if (*s == '-') { exp_sign = -1; s++; }
+		else if (*s == '+') { s++; }
+		while (my_isdigit(*s)) {
+			exponent = exponent * 10 + (*s - '0');
+			s++;
+		}
+		if (exp_sign < 0) exponent = -exponent;
+		result *= pow(10.0, exponent);
+	}
+
+	if (!has_digits) {
+		if (endptr) *endptr = (char *)start;
+		return 0.0;
+	}
+
+	if (endptr) *endptr = (char *)s;
+	return sign * result;
+}
+
+static double my_atof(const char *s) {
+	return my_strtod(s, 0);
+}
+
+/* Override stdlib functions used by EVALD */
+#define strtod my_strtod
+#define atof my_atof
 #include "EVALD.h"
 void ERR(int n);
 
@@ -61,7 +149,7 @@ VARIABLE Consts[] =
    { "ElectronMass",	9.1095e-31 },
    { "ProtonMass",      1.6726e-27 },
    { "Infinity",        1.23e+308 }, 
-   { "x",0},{ "y",0},{ "X",0},{ "Y",0},
+   { "x",0},{ "y",0},{ "X",0},{ "Y",0},  /* indices 13,14,15,16 */
 #include "auxconst.h"
    { "",0.0 },
 };
@@ -534,5 +622,21 @@ int EvaluateD( char* e, double* result, int* epos )
     if(iserror) return( E_SYNTAX );
     Consts[0].value = *result;
     return( E_OK );
+}
+
+/*
+ * SetXY() - Set x, y, X, Y variable values directly in the Consts table.
+ * This avoids using sprintf with %f which can crash on gint/SH4 due to
+ * double argument handling in variadic calls.
+ */
+void SetXY(double x, double y)
+{
+    int i;
+    for (i = 0; Consts[i].name[0]; i++) {
+        if (strcmp(Consts[i].name, "x") == 0 || strcmp(Consts[i].name, "X") == 0)
+            Consts[i].value = x;
+        else if (strcmp(Consts[i].name, "y") == 0 || strcmp(Consts[i].name, "Y") == 0)
+            Consts[i].value = y;
+    }
 }
 
