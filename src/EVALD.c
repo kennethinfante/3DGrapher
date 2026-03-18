@@ -39,7 +39,6 @@ static int my_errno;
 /* strtod replacement that does not use ctype lookup tables */
 static double my_strtod(const char *s, char **endptr) {
 	double result = 0.0;
-	double fraction = 0.0;
 	int sign = 1;
 	int exp_sign = 1;
 	int exponent = 0;
@@ -106,6 +105,10 @@ void ERR(int n);
 
 /* prototypes for external math functions */
 #include "PROTOSD.H"
+
+double Lcm(double a, double b) { if(fmod(b,a)==0) return a; else return Lcm(fmod(b,a),a); }
+double Gcd(double a, double b) { return a*b/Lcm(a,b); }
+double IIF(double x, double y, double z) { if(x!=0) return y; else return z; }
 
 /* prototypes for functions in this file. */
 
@@ -288,7 +291,6 @@ int GetValue( char* name, double* value )
  */
 int SetValue( char* name, double* value )
 {
-   char b[30];
    int  i;
 
    ClearVar( name );
@@ -323,8 +325,7 @@ void ERROR(int i)
 void GetToken()
 {
    char* t, *endptr;
-   double value;
-   
+
    type = 0;
    t = (char*)token;
    while( iswhite( *expression ) )
@@ -337,7 +338,7 @@ void GetToken()
    else if( isnumer( *expression ) )
    {
       type = NUM;
-      value = strtod(expression,&endptr);
+      (void)strtod(expression,&endptr);
       while( expression < endptr)
 	      *t++ = *expression++;
    }

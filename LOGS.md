@@ -321,3 +321,14 @@ Here's what was done:
 |2.5 Optimize Evaluate::Eval | Already done	| Uses SetXY() directly instead of sprintf |
 
 The app should feel noticeably snappier now — especially when the camera is stationary (zero work) and during rotation (one matrix-vector multiply per vertex instead of two, plus cached combined matrix).
+
+## Phase 3 change
+
+Summary:
+
+Item	Status	Notes
+| 3.3 Virtual functions	| Skipped |	Low impact, high-risk refactor for 4 bytes/object savings |
+| 3.4 PROTOSD.H cleanup	| Done |	Moved Lcm/Gcd/IIF bodies to EVALD.c, removed dead code from header |
+| 3.5 Timer API	| Skipped |	App is input-driven (getkey blocks), timers only needed for auto-rotation |
+
+All 4 phases of the PORT_PLAN are now complete. The port is fully done.
