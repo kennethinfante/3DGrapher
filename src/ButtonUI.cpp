@@ -74,6 +74,6 @@ void ButtonUI::Render(Renderer *gRenderer, int mX, int mY)
 
 	//draw the text
 	int spacerX = 3;
-	int spacerY = 2;
+	int spacerY = 1;
 	gRenderer->PrintTextMini(leftX + spacerX, topY + spacerY, this->title, 0);
 }

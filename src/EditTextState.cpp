@@ -1,13 +1,8 @@
 #include "EditTextState.h"
 
-bool EditTextState::EnteredText(int mKey)
+bool EditTextState::EnteredText(int mKey, bool shift)
 {
 	bool validText = true;
-
-	// Map gint key codes to text
-	// Letters: ALPHA mode keys map to letters via keycode_digit etc
-	// For gint, letter keys don't exist directly on fx-9860G
-	// We handle the common math input keys
 
 	if (mKey == KEY_0) { textBuffer = "0"; }
 	else if (mKey == KEY_1) { textBuffer = "1"; }
@@ -28,13 +23,13 @@ bool EditTextState::EnteredText(int mKey)
 	else if (mKey == KEY_LEFTP) { textBuffer = "("; }
 	else if (mKey == KEY_RIGHTP) { textBuffer = ")"; }
 	else if (mKey == KEY_XOT) { textBuffer = "X"; }
-	else if (mKey == KEY_LN) { textBuffer = "Ln("; }
-	else if (mKey == KEY_LOG) { textBuffer = "Log("; }
-	else if (mKey == KEY_SIN) { textBuffer = "Sin("; }
-	else if (mKey == KEY_COS) { textBuffer = "Cos("; }
-	else if (mKey == KEY_TAN) { textBuffer = "Tan("; }
+	else if (mKey == KEY_LN) { textBuffer = shift ? "Exp(" : "Ln("; }
+	else if (mKey == KEY_LOG) { textBuffer = shift ? "10^(" : "Log("; }
+	else if (mKey == KEY_SIN) { textBuffer = shift ? "Asin(" : "Sin("; }
+	else if (mKey == KEY_COS) { textBuffer = shift ? "Acos(" : "Cos("; }
+	else if (mKey == KEY_TAN) { textBuffer = shift ? "Atan(" : "Tan("; }
 	else if (mKey == KEY_POWER) { textBuffer = "^("; }
-	else if (mKey == KEY_SQUARE) { textBuffer = "^2"; }
+	else if (mKey == KEY_SQUARE) { textBuffer = shift ? "Sqrt(" : "^2"; }
 	else if (mKey == KEY_FRAC) { textBuffer = "Sqrt("; }
 	else if (mKey == KEY_EXP) { textBuffer = "Exp("; }
 	else
@@ -248,7 +243,7 @@ bool EditTextState::proccessAInput(key_event_t *ev)
 	}
 
 	//textInput
-	if (EnteredText(ev->key))
+	if (EnteredText(ev->key, ev->shift))
 	{
 		WriteEnd(textBuffer);
 	}

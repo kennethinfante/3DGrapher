@@ -245,3 +245,36 @@ case SDLK_UP:
 ```
 
 It's like orbiting around the graph. If you keep pressing Up, you go past 90° and see the surface from below.
+
+## SHIFT Key
+Found the issue. The code has no SHIFT modifier handling at all. When you press SHIFT+x², gint's getkey() returns KEY_SQUARE with ev.shift = 1, but the code only looks at ev->key and ignores ev.shift. So you just get ^2 instead of Sqrt(.
+
+Let me read and fix the input code.
+
+Builds clean. Here's what SHIFT now does in the equation editor:
+
+Key	Normal	SHIFT + Key
+x²	^2	Sqrt(
+sin	Sin(	Asin(
+cos	Cos(	Acos(
+tan	Tan(	Atan(
+ln	Ln(	Exp(
+log	Log(	10^(
+So now SHIFT+x² will give you Sqrt( and you can type Sqrt(x^2+y^2).
+
+## ALPHA key
+Yes, the app only uses X and Y as input variables. The equation is evaluated as Z = f(X, Y) — it's a 3D surface grapher where X and Y are the horizontal axes and Z is the computed height.
+
+Looking at Evaluate.cpp, the evaluator hardcodes just X and Y:
+
+```
+sprintf((char*)s, "(0*((X=(x=%f))+(Y=(y=%f))))+%s", x, y, equation.GetText());
+```
+
+And the EVALD evaluator's variable table in EVALD.c only has entries for x, y, X, Y.
+
+So there's no point handling ALPHA key input — variables like T, A, B, etc. would cause an "Unknown variable" error from the evaluator. The X and Y buttons at the bottom of the equation editor (F1 and F2) are the intended way to enter them.
+
+## X button cutoff in screen
+
+The issue was: buttons are at Y=56, box height is 7 (so bottom at Y=63, last pixel). Text was drawn at Y=56+2=58, and with a ~6px tall mini font the bottom was at pixel 64 — 1 pixel off-screen. Changing spacerY from 2 to 1 moves the text up by 1 pixel so it fits within the visible area.

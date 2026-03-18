@@ -44,7 +44,7 @@ class EditTextState : public GameStatus
 	ButtonUI SignumFunc;
 	ButtonUI SincFunc;
 
-	bool EnteredText(int mKey);
+	bool EnteredText(int mKey, bool shift);
 	uString textBuffer;
 
 	//Writes to the end of the string
