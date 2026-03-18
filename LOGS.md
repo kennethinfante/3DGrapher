@@ -37,7 +37,7 @@ The original calculator code is C++ (classes like Game, Renderer, Matrix, Mesh, 
 gint fully supports C++ — it's just the new/delete operators that needed the small cxxsupport.cpp shim
 A C rewrite would change the architecture significantly, making it harder to compare with the original
 
-## Why Freestanding
+## What's Freestanding
 Freestanding means the program runs without an operating system providing the standard C/C++ library runtime.
 
 On a normal PC, your program runs on top of an OS (Linux, Windows) which provides things like malloc, printf, file I/O, threads, exceptions, etc. That's called a hosted environment.
@@ -129,14 +129,119 @@ The Mat4/Vec4 rewrite is complete. Here's what changed:
 
 Eliminated:
 
-Matrix.h/cpp — general-purpose NxM matrix with float** heap allocation (5 mallocs per matrix)
-Vector.h/cpp — inherited from Matrix, 5 mallocs per vector
+* Matrix.h/cpp — general-purpose NxM matrix with float** heap allocation (5 mallocs per matrix)
+* Vector.h/cpp — inherited from Matrix, 5 mallocs per vector
+
 Replaced with:
 
-math3d.h — Mat4 (64 bytes inline, float d[16]) and Vec4 (16 bytes inline, float x,y,z,w)
-math3d.cpp — identity, multiply, inverse (direct cofactor, ~50 lines, zero allocations)
+* math3d.h — Mat4 (64 bytes inline, float d[16]) and Vec4 (16 bytes inline, float x,y,z,w)
+* math3d.cpp — identity, multiply, inverse (direct cofactor, ~50 lines, zero allocations)
+
 Memory impact for 1 function at 10x10 grid:
 
-Before: ~1000+ heap allocations, ~22KB with fragmentation overhead
-After: 3 heap allocations (vertices array, pixels array, indices array), ~3.5KB total
+* Before: ~1000+ heap allocations, ~22KB with fragmentation overhead
+* After: 3 heap allocations (vertices array, pixels array, indices array), ~3.5KB total
+
 Try X^2+Y^2 on your 9750GIII — the TLB miss should be gone.
+
+## Bug 1
+```
+The error is now 
+TLB miss read
+PC: 003091c0 TRA:0
+TEA: c0080000
+```
+
+```
+We're using fxsdk that already contains some of these libraries, correct? Maybe if we use the fxsdk libraries, for example for string, maybe the errors will be gone?
+```
+
+Yes, gint provides working <string.h>, <stdlib.h>, <stdio.h>, <math.h>. Replacing uString with standard C string functions would be good cleanup, but I think the actual crash is in EVALD.c — it uses <ctype.h> which may not be properly set up in gint's freestanding environment.
+
+The isalnum() function from <ctype.h> typically uses a lookup table at a fixed memory address. If gint doesn't initialize that table, accessing it causes a TLB miss at a consistent address — exactly what you're seeing (TEA: c0080000, always the same).
+
+Let me fix this.
+
+Builds clean. The fix replaces <ctype.h>'s isalnum() — which uses a lookup table that likely doesn't exist in gint's memory — with a simple inline character check. Also replaced <errno.h> with a local variable for the same reason.
+
+Try X^2+Y^2 again on the 9750GIII. This should fix the TLB miss since c0080000 was almost certainly the address of the missing ctype lookup table.
+
+## Bug 2
+```
+The error is now 
+TLB miss read
+PC: 003091dc TRA:0
+TEA: c0080000
+```
+
+Builds clean. Now strtod, atof, isalnum, and errno are all self-contained — no ctype lookup table dependency.
+
+Try X^2+Y^2 again. If the crash was from newlib's ctype table at c0080000, this should fix it. If not, there might be another newlib function elsewhere pulling in the same table (like sscanf in uString or sprintf in Evaluate).
+
+## Bug 3
+```
+The error is now 
+TLB miss read
+PC: 00309384 TRA:0
+TEA: c0080000
+```
+
+The PC keeps changing but TEA stays c0080000. The ctype table is being accessed from somewhere else too. Let me check if sscanf or sprintf (used throughout the code) also pulls in newlib's ctype internally.
+
+Instead of playing whack-a-mole, let me just provide the ctype table that newlib expects — that fixes everything at once
+
+The crash is at ___printf_format_s — it's inside gint's sprintf/printf! The instruction mov.b @(r0,r9),r1 reads from r0 + r9 which equals c0080000. This is gint's own printf using a ctype-like table.
+
+
+So the crash is inside gint's printf format string handler. It loads a pointer from an argument (r9 = @r1) and then reads a byte from it (mov.b @(r0,r9),r1). The value c0080000 is coming from r9 — meaning a string pointer passed to sprintf is c0080000.
+
+This means some code is calling sprintf with a bad string pointer — likely equation.GetText() returning garbage. Let me check.
+
+equation.GetText() returns unsigned char* text — if that pointer is c0080000, it means the uString's internal buffer is corrupt or uninitialized.
+
+The issue is that uString::operator= in the copy assignment doesn't null-terminate properly, or a uString gets used after its memory is freed. Let me look at the flow from Menu to Grapher more carefully.
+
+The crash is inside gint's sprintf — specifically ___printf_format_s which handles %s. It's reading the string pointer as c0080000. This means equation.GetText() is returning a bad pointer.
+
+Let me check the auxiliary include files that EVALD.c pulls in — they might declare something that corrupts memory.
+
+Found it. The crash is in sprintf processing %f for the floats — gint's printf on SH4 may mishandle double arguments in variadic calls, causing the %s string pointer to read from the wrong stack position.
+
+The real fix: stop using sprintf to embed x/y values. Instead, set them directly in EVALD's Consts[] table, then evaluate just the equation string. This is also item 2.5 from the port plan.
+
+Now add a function in EVALD.c to set x/y values directly in Consts[].
+
+Good, x, y, X, Y are at indices 13, 14, 15, 16 in the Consts array. Let me add a SetXY function and update the EVALD.h header, then fix Evaluate.cpp.
+
+Now add the SetXY function at the end of EVALD.c (before the closing of the file).
+
+
+Now add SetXY to the header and update Evaluate.cpp to use it instead of sprintf.
+
+Builds clean. The key changes:
+
+* SetXY(x, y) — writes x/y values directly into EVALD's constants table
+* EvaluateD((char*)equation.GetText(), ...) — evaluates the equation string directly (e.g., "X^2+Y^2")
+* No more sprintf with %f — the old code built a 400-char string with embedded float values, which crashed because gint's sprintf mishandled double arguments on SH4
+
+Try X^2+Y^2 again. The sprintf with doubles was the actual crash — the c0080000 value was being read from the wrong stack position because %f consumed the wrong number of bytes.
+
+## Camera Rotation
+```
+by the way, when I graph x^2+y^2, it shows the graph, then if I press the arrow up repeatedly it can invert the graph. As if the z-axis is being moved down. Is that how it's supposed to work or it is a bug? can you check the original version?
+```
+
+That's the same behavior in the original. The arrow keys control camera rotation, not translation:
+
+* Up/Down arrows — rotate the camera around the X axis (tilting up/down)
+* Left/Right arrows — rotate around the Z axis (spinning)
+* Keys 2/4/6/8 — translate (pan) the camera
+
+So pressing Up repeatedly rotates the camera past the "top" of the paraboloid until you're looking at it from underneath — that's the "inversion" you see. This is intended behavior, not a bug. The original SDL version does the exact same thing:
+
+```
+case SDLK_UP:
+    cam.RotateGlobal(5 * cos(zAng), 5 * sin(zAng), 0);  // rotate 5° per press
+```
+
+It's like orbiting around the graph. If you keep pressing Up, you go past 90° and see the surface from below.
