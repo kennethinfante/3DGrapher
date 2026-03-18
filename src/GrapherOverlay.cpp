@@ -208,10 +208,11 @@ bool GrapherOverlay::Proccess()
 void GrapherOverlay::Display()
 {
 
-	if (ViewWindow->GetSettings().DisplayAxes == true)
-	{
-		DrawAxes();
-	}
+	// Old in-graph axes replaced by gizmo in View::DrawAxisGizmo()
+	// if (ViewWindow->GetSettings().DisplayAxes == true)
+	// {
+	// 	DrawAxes();
+	// }
 
 	if (UIMode == TRACER)
 	{

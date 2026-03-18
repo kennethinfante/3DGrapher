@@ -37,6 +37,7 @@ public:
 
 	bool Zoom(float& percentage);
 
+	void DrawAxisGizmo();
 };
 
 #endif //VIEW_H

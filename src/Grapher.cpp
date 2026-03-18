@@ -370,6 +370,8 @@ void Grapher::Display()
 		}
 	}
 
+	cam.DrawAxisGizmo();
+
 	UIOverlay.Display();
 
 	gRenderer->UpdateScreen();

@@ -300,3 +300,10 @@ Ripple (radial wave): Sin(Sqrt(x^2+y^2))
 Egg carton: Sin(x)*Cos(y)
 Gaussian bump (bell curve): e^(-(x^2+y^2))
 Monkey saddle: x^3-3*x*y^2
+
+## Zooming
+Yes, zoom is already implemented in the grapher view:
+
++ key — zoom in
+- key — zoom out
+F2 (Auto) — auto-zoom to fit the graph

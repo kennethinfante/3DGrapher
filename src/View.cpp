@@ -142,3 +142,38 @@ bool View::Zoom(float& percentage)
 	this->ViewBoundaries(this->width * percentage, this->height * percentage, this->near * percentage, this->far * percentage);
 	return true;
 }
+
+void View::DrawAxisGizmo()
+{
+	// Draw a small axis indicator in the upper-right corner
+	// Use only the rotation part of the camera transform (no translation/zoom)
+	Mat4 inv = this->GetInverse();
+
+	// Extract just the 3x3 rotation (ignore translation in column 3)
+	// Project unit vectors for X, Y, Z axes
+	int cx = gRenderer->SCREEN_WIDTH - 14;  // center of gizmo
+	int cy = 14;
+	int len = 10; // axis line length in pixels
+
+	// X axis unit vector -> rotated
+	int xx = (int)(inv(0,0) * len);
+	int xy = (int)(inv(1,0) * len);
+
+	// Y axis unit vector -> rotated (negated because screen Y is flipped)
+	int yx = (int)(-inv(0,1) * len);
+	int yy = (int)(-inv(1,1) * len);
+
+	// Z axis unit vector -> rotated
+	int zx = (int)(inv(0,2) * len);
+	int zy = (int)(inv(1,2) * len);
+
+	// Draw axis lines from center
+	gRenderer->DrawLine(cx, cy, cx + xx, cy + xy, true);
+	gRenderer->DrawLine(cx, cy, cx + yx, cy + yy, true);
+	gRenderer->DrawLine(cx, cy, cx + zx, cy + zy, true);
+
+	// Draw labels at the end of each axis
+	gRenderer->PrintTextMini(cx + xx + 1, cy + xy - 2, "X", true);
+	gRenderer->PrintTextMini(cx + yx + 1, cy + yy - 2, "Y", true);
+	gRenderer->PrintTextMini(cx + zx + 1, cy + zy - 2, "Z", true);
+}
