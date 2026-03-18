@@ -27,7 +27,6 @@ set(SOURCES
     src/uString.cpp
     src/Evaluate.cpp
     src/EVALD.c
-    src/CommonUtil.cpp
     src/cxxsupport.cpp
 )
 

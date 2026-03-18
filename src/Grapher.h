@@ -9,7 +9,6 @@
 #include "Mesh.h"
 #include "VWindow.h"
 #include "GrapherOverlay.h"
-#include "CommonUtil.h"
 #include <gint/keyboard.h>
 
 extern "C"

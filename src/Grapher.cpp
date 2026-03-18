@@ -295,7 +295,6 @@ bool Grapher::Input()
 
 bool Grapher::Proccess()
 {
-	CommonUtil::MR_CPUSpeedDouble();
 	if (!UIOverlay.InputFromGrapherOverlay())
 	{
 		for (int j = 0; j < 6; j++)
@@ -315,14 +314,11 @@ bool Grapher::Proccess()
 		UIOverlay.Proccess();
 	}
 
-	CommonUtil::MR_CPUSpeedNormal();
 	return true;
 }
 
 void Grapher::Display()
 {
-	CommonUtil::MR_CPUSpeedDouble();
-
 	gRenderer->ClearScreen();
 
 	for (int i = 0; i < 6; i++)
@@ -375,7 +371,6 @@ void Grapher::Display()
 	UIOverlay.Display();
 
 	gRenderer->UpdateScreen();
-	CommonUtil::MR_CPUSpeedNormal();
 }
 
 
