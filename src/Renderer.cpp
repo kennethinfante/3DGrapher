@@ -139,6 +139,14 @@ void Renderer::PrintTextMini(const int& x, const int& y, const uString& s, const
 	dtext(x, y, C_BLACK, (const char *)s.GetText());
 }
 
+void Renderer::PrintTextMini(const int& x, const int& y, const char* s, const int& drawType) const
+{
+	if (x < 0 || x >= this->SCREEN_WIDTH) return;
+	if (y < 0 || y >= this->SCREEN_HEIGHT) return;
+	if (!s || !s[0]) return;
+	dtext(x, y, C_BLACK, s);
+}
+
 void Renderer::PrintTextXY(const int& x, const int& y, const uString& s, const int& drawType) const
 {
 	if (x < 0 || x >= this->SCREEN_WIDTH)
@@ -164,6 +172,14 @@ void Renderer::PrintTextXY(const int& x, const int& y, const uString& s, const i
 		// white text on transparent background
 		dtext(x, y, C_WHITE, (const char *)s.GetText());
 	}
+}
+
+void Renderer::PrintTextXY(const int& x, const int& y, const char* s, const int& drawType) const
+{
+	if (x < 0 || x >= this->SCREEN_WIDTH) return;
+	if (y < 0 || y >= this->SCREEN_HEIGHT) return;
+	if (!s || !s[0]) return;
+	dtext(x, y, drawType == 0 ? C_BLACK : C_WHITE, s);
 }
 
 void Renderer::DrawBox(const int& x1, const int& y1, const int& x2, const int& y2, bool inverted) const

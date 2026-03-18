@@ -1,7 +1,7 @@
 #include "View.h"
 
 
-View::View(Renderer* origRenderer, VWindow * origViewWindow) : Object(), OrthMat(mat4_zero()), rotHist()
+View::View(Renderer* origRenderer, VWindow * origViewWindow) : Object(), OrthMat(mat4_zero()), viewProjMat(mat4_zero()), viewProjDirty(true), rotHist()
 {
 	this->Reset();
 	gRenderer = origRenderer;
@@ -15,6 +15,7 @@ bool View::RotateGlobal(const float& angdX, const float& angdY, const float& ang
 	rotHist(2) += angdZ;
 
 	Object::RotateGlobal(angdX, angdY, angdZ);
+	viewProjDirty = true;
 
 	return true;
 }
@@ -32,9 +33,21 @@ bool View::ViewBoundaries(const float& width, const float& height, const float& 
 	OrthMat(2,2) = 1.0f/(far - near);
 	OrthMat(2,3) = -near / (far - near);
 	OrthMat(3,3) = 1.0f;
+	viewProjDirty = true;
 	return true;
 }
 
+
+const Mat4& View::GetViewProj()
+{
+	// Recompute if either the OrthMat or the transform changed
+	if (viewProjDirty || needUpdate)
+	{
+		viewProjMat = OrthMat * this->GetInverse();
+		viewProjDirty = false;
+	}
+	return viewProjMat;
+}
 
 Vec4 View::TransformationCoor(const Vec4& vec1)
 {
@@ -53,8 +66,8 @@ Vec4 View::Project3Dto2D(const Vec4& vec1)
 	temp.y *= -viewWindow->GetSettings().yScaling;
 	temp.z *= viewWindow->GetSettings().zScaling;
 
-	Vec4 screen = this->TransformationCoor(temp);
-	screen = this->OrthProject(screen);
+	// Single matrix-vector multiply instead of two
+	Vec4 screen = GetViewProj() * temp;
 
 	float middleWidth = float(gRenderer->SCREEN_WIDTH) / 2.0f;
 	screen.x = screen.x * middleWidth + middleWidth;
@@ -113,6 +126,7 @@ bool View::Reset(int widthRange, int heightRange)
 {
 	rotHist.SetValues(0,0,1);
 	this->ResetMatrix();
+	viewProjDirty = true;
 
 	this->RotateGlobal(-90.0, 0.0, 0.0);
 	this->ScaleGlobal(1, -1, 1);

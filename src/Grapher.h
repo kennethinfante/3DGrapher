@@ -26,6 +26,8 @@ class Grapher : public GameStatus
 
 	VWindow* ViewWindow;
 
+	bool projectionDirty;
+
 	bool AutoZoom();
 
 public:

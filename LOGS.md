@@ -307,3 +307,17 @@ Yes, zoom is already implemented in the grapher view:
 + key — zoom in
 - key — zoom out
 F2 (Auto) — auto-zoom to fit the graph
+
+## Phase 2 change
+
+Here's what was done:
+
+|Item | Status | Notes |
+|--|--|--|
+|2.1 Pre-compute viewProj matrix | Done | OrthMat * InverseMat cached, one multiply per vertex instead of two |
+|2.2 Skip projection when idle | Done | projectionDirty flag — vertices only re-projected when camera moves |
+|2.3 Optimize matrix inverse | Already done (Phase 1) | Direct cofactor expansion, no allocations |
+|2.4 Reduce uString overhead | Done | Added const char* overloads to Renderer to avoid temporary uString heap allocs |
+|2.5 Optimize Evaluate::Eval | Already done	| Uses SetXY() directly instead of sprintf |
+
+The app should feel noticeably snappier now — especially when the camera is stationary (zero work) and during rotation (one matrix-vector multiply per vertex instead of two, plus cached combined matrix).

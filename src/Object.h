@@ -6,8 +6,9 @@
 class Object
 {
 	Mat4 TransMat;
-	bool needUpdate;
 	Mat4 InverseMat;
+protected:
+	bool needUpdate;
 public:
 
 	Object();

@@ -9,6 +9,8 @@
 class View : public Object
 {
 	Mat4 OrthMat;
+	Mat4 viewProjMat;   // cached OrthMat * InverseMat
+	bool viewProjDirty;
 	Vec4 rotHist;
 	Renderer * gRenderer;
 	VWindow * viewWindow;
@@ -17,6 +19,8 @@ class View : public Object
 	float height;
 	float near;
 	float far;
+
+	const Mat4& GetViewProj();
 public:
 	View(Renderer* origRenderer, VWindow * origViewWindow);
 

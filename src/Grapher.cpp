@@ -1,6 +1,6 @@
 #include "Grapher.h"
 
-Grapher::Grapher(Renderer* origRenderer, VWindow * origViewWindow) : GameStatus(origRenderer, GRAPHER), cam(origRenderer, origViewWindow), UIOverlay(origRenderer, &cam, origViewWindow)
+Grapher::Grapher(Renderer* origRenderer, VWindow * origViewWindow) : GameStatus(origRenderer, GRAPHER), cam(origRenderer, origViewWindow), UIOverlay(origRenderer, &cam, origViewWindow), projectionDirty(true)
 {
 	this->ViewWindow = origViewWindow;
 }
@@ -67,6 +67,7 @@ bool Grapher::LoadFunctions(Function equation[6])
 	}
 
 	this->Reset();
+	projectionDirty = true;
 
 	return true;
 }
@@ -211,6 +212,7 @@ bool Grapher::Input()
 
 	if (!UIOverlay.InputFromGrapherOverlay())
 	{
+		bool cameraMoved = true;
 		switch (ev.key)
 		{
 		case KEY_RIGHT:
@@ -237,31 +239,23 @@ bool Grapher::Input()
 
 		//up
 		case KEY_8:
-		{
 			cam.TranslationLocal(0, -0.5, 0);
 			break;
-		}
 
 		//down
 		case KEY_2:
-		{
 			cam.TranslationLocal(0, 0.5, 0);
 			break;
-		}
 
 		//left
 		case KEY_4:
-		{
 			cam.TranslationLocal(-0.5, 0, 0);
 			break;
-		}
 
 		//right
 		case KEY_6:
-		{
 			cam.TranslationLocal(0.5, 0, 0);
 			break;
-		}
 
 		case KEY_ADD:
 		{
@@ -287,8 +281,12 @@ bool Grapher::Input()
 		}
 
 		default:
+			cameraMoved = false;
 			break;
 		}
+
+		if (cameraMoved)
+			projectionDirty = true;
 	}
 	return true;
 }
@@ -297,16 +295,20 @@ bool Grapher::Proccess()
 {
 	if (!UIOverlay.InputFromGrapherOverlay())
 	{
-		for (int j = 0; j < 6; j++)
+		if (projectionDirty)
 		{
-			if (func[j]->IsDrawable())
+			for (int j = 0; j < 6; j++)
 			{
-				for (int i = 0; i < func[j]->GetObject().GetPixelstCount(); i++)
+				if (func[j]->IsDrawable())
 				{
-					Vec4 Vertex = func[j]->GetObject().GetVertex(i);
-					func[j]->GetObject().GetPixel(i) = cam.Project3Dto2D(Vertex);
+					for (int i = 0; i < func[j]->GetObject().GetPixelstCount(); i++)
+					{
+						Vec4 Vertex = func[j]->GetObject().GetVertex(i);
+						func[j]->GetObject().GetPixel(i) = cam.Project3Dto2D(Vertex);
+					}
 				}
 			}
+			projectionDirty = false;
 		}
 	}
 	else

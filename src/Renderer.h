@@ -32,10 +32,12 @@ public:
 
 	//drawType = 0 (overwrite)
 	void PrintTextMini(const int& x, const int& y, const uString& s, const int& drawType) const;
+	void PrintTextMini(const int& x, const int& y, const char* s, const int& drawType) const;
 
 	//drawType = 0 (black text)
 	//drawType = 1 (white text)
 	void PrintTextXY(const int& x, const int& y, const uString& s, const int& drawType) const;
+	void PrintTextXY(const int& x, const int& y, const char* s, const int& drawType) const;
 
 	void DrawBox(const int& x1, const int& y1, const int& x2, const int& y2, bool inverted) const;
 
