@@ -87,6 +87,16 @@ TEST(eval_functions_exp_log)
 TEST(eval_functions_misc)
 {
     ASSERT_FLOAT_EQ(eval("Abs(-7)"), 7.0, 0.0001);
+    ASSERT_FLOAT_EQ(eval("Floor(3.7)"), 3.0, 0.0001);
+    ASSERT_FLOAT_EQ(eval("Ceil(3.2)"), 4.0, 0.0001);
+    ASSERT_FLOAT_EQ(eval("Min(3,5)"), 3.0, 0.0001);
+    ASSERT_FLOAT_EQ(eval("Max(3,5)"), 5.0, 0.0001);
+}
+
+TEST(eval_pi_constant)
+{
+    ASSERT_FLOAT_EQ(eval("Pi"), 3.14159265, 0.0001);
+    ASSERT_FLOAT_EQ(eval("Sin(Pi/2)"), 1.0, 0.0001);
 }
 
 TEST(eval_setxy)
@@ -138,6 +148,47 @@ TEST(eval_error_unbalanced)
     ASSERT(err == E_UNBALAN);
 }
 
+TEST(eval_error_unbalanced_func)
+{
+    double result = 0.0;
+    int epos = 0;
+    int err = EvaluateD((char *)"Sin(", &result, &epos);
+    ASSERT(err == E_SYNTAX); // missing closing paren treated as syntax error
+}
+
+TEST(eval_error_unknown_func)
+{
+    double result = 0.0;
+    int epos = 0;
+    int err = EvaluateD((char *)"foo(x)", &result, &epos);
+    ASSERT(err == E_UNBALAN); // EVALD treats "foo" as unknown var, "(x)" as unbalanced
+}
+
+TEST(eval_error_unknown_variable)
+{
+    double result = 0.0;
+    int epos = 0;
+    SetXY(1.0, 1.0);
+    int err = EvaluateD((char *)"t+1", &result, &epos);
+    ASSERT(err == E_UNKNOWN);
+}
+
+TEST(eval_error_wrong_args)
+{
+    double result = 0.0;
+    int epos = 0;
+    int err = EvaluateD((char *)"Sin(x,y)", &result, &epos);
+    ASSERT(err == E_NUMARGS);
+}
+
+TEST(eval_error_syntax)
+{
+    double result = 0.0;
+    int epos = 0;
+    int err = EvaluateD((char *)"x+", &result, &epos);
+    ASSERT(err == E_SYNTAX);
+}
+
 void run_evald_tests()
 {
     RUN_TEST(eval_constant);
@@ -152,10 +203,16 @@ void run_evald_tests()
     RUN_TEST(eval_functions_sqrt);
     RUN_TEST(eval_functions_exp_log);
     RUN_TEST(eval_functions_misc);
+    RUN_TEST(eval_pi_constant);
     RUN_TEST(eval_setxy);
     RUN_TEST(eval_setxy_equation);
     RUN_TEST(eval_complex_expression);
     RUN_TEST(eval_order_of_operations);
     RUN_TEST(eval_error_empty);
     RUN_TEST(eval_error_unbalanced);
+    RUN_TEST(eval_error_unbalanced_func);
+    RUN_TEST(eval_error_unknown_func);
+    RUN_TEST(eval_error_unknown_variable);
+    RUN_TEST(eval_error_wrong_args);
+    RUN_TEST(eval_error_syntax);
 }

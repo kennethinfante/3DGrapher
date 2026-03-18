@@ -180,9 +180,11 @@ FUNCTION Funcs[] =
 	{ "Ln", 1, log },
 	{ "Log", 1, log10 },
 	{ "Sqrt", 1, sqrt },
-	//{ "Floor", 1, floor },
-	//{ "Ceil", 1, ceil },
+	{ "Floor", 1, floor },
+	{ "Ceil", 1, ceil },
 	{ "Abs", 1, fabs },
+	{ "Min", 2, 0, fmin },
+	{ "Max", 2, 0, fmax },
    { "EEVPSPASHJKA",3,      0,0,evp3},
    #include "auxfuncs.h"
    { "",0,NULL }

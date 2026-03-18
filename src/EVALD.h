@@ -48,18 +48,6 @@ typedef struct
 #define E_NOARG        8        /* Missing an argument to a function */
 #define E_EMPTY        9        /* Empty expression */
 
-__attribute__((unused))
-static const char *ErrMsgs[] = {"OK",
-                "Syntax error",
-                "Invaild parenthesis",
-                "Divide by zero",
-                "Unknown variable",
-                "Maximum vara exceeded",
-                "Unrecognized function",
-                "Wrong number of args",
-                "Missing argument",
-                "Empty expression"
-                };
 int EvaluateD(char *e,double *res,int *epos);
 void SetXY(double x, double y);
 int GetNumArgs(int idx);

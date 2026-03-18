@@ -1,6 +1,6 @@
 #include "Grapher.h"
 
-Grapher::Grapher(Renderer* origRenderer, VWindow * origViewWindow) : GameStatus(origRenderer, GRAPHER), cam(origRenderer, origViewWindow), UIOverlay(origRenderer, &cam, origViewWindow), projectionDirty(true)
+Grapher::Grapher(Renderer* origRenderer, VWindow * origViewWindow) : GameStatus(origRenderer, GRAPHER), cam(origRenderer, origViewWindow), UIOverlay(origRenderer, &cam, origViewWindow), projectionDirty(true), firstLoad(true)
 {
 	this->ViewWindow = origViewWindow;
 }
@@ -66,7 +66,11 @@ bool Grapher::LoadFunctions(Function equation[6])
 		this->func[i] = &equation[i];
 	}
 
-	this->Reset();
+	if (firstLoad)
+	{
+		this->Reset();
+		firstLoad = false;
+	}
 	projectionDirty = true;
 
 	return true;
@@ -286,7 +290,9 @@ bool Grapher::Input()
 		}
 
 		if (cameraMoved)
+		{
 			projectionDirty = true;
+		}
 	}
 	return true;
 }
@@ -369,6 +375,23 @@ void Grapher::Display()
 	}
 
 	cam.DrawAxisGizmo();
+
+	// Show active equations at top-left
+	{
+		int ey = 0;
+		for (int i = 0; i < 6; i++)
+		{
+			if (func[i]->IsDrawable())
+			{
+				char label[24];
+				const char *eq = (const char *)func[i]->GetEquation().GetText();
+				sprintf(label, "Z%d=", i + 1);
+				gRenderer->PrintTextMini(0, ey, label, 0);
+				gRenderer->PrintTextMini(12, ey, eq, 0);
+				ey += 7;
+			}
+		}
+	}
 
 	UIOverlay.Display();
 

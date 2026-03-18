@@ -83,6 +83,18 @@ bool Function::UpdateGrid(Vec4& min, Vec4& max)
 			float result = 0.0;
 			result = Evaluate::Eval(this->GetEquation(), Xvalue, Yvalue, &eCode);
 
+			if (eCode != 0 && x == 0 && y == 0)
+			{
+				// Show parse error on first evaluation only
+				const char *msgs[] = {"OK","Syntax error","Bad parenthesis",
+					"Divide by zero","Unknown variable","Max vars exceeded",
+					"Unknown function","Wrong # of args","Missing argument","Empty expression"};
+				if (eCode >= 0 && eCode <= 9)
+					uString::ErrorPrint(msgs[eCode]);
+				else
+					uString::ErrorPrint("Eval error");
+			}
+
 			float Zvalue = result;
 
 			object.GetVertex(GetGrid(x, y)).x = Xvalue;
