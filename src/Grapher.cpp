@@ -338,6 +338,13 @@ void Grapher::Display()
 				Point B = mObject.GetPixel(mObject.GetIndice(index * 3 + 1));
 				Point C = mObject.GetPixel(mObject.GetIndice(index * 3 + 2));
 
+				// Skip triangles with vertices far off-screen
+				const int margin = 128;
+				if (A.x < -margin || A.x > 255 || A.y < -margin || A.y > 191 ||
+				    B.x < -margin || B.x > 255 || B.y < -margin || B.y > 191 ||
+				    C.x < -margin || C.x > 255 || C.y < -margin || C.y > 191)
+					continue;
+
 				Triangle shape;
 				shape.SetTriangle(A, B, C);
 				Vec4 normalVec = shape.GetNormal();

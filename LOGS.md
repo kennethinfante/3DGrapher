@@ -278,3 +278,25 @@ So there's no point handling ALPHA key input — variables like T, A, B, etc. wo
 ## X button cutoff in screen
 
 The issue was: buttons are at Y=56, box height is 7 (so bottom at Y=63, last pixel). Text was drawn at Y=56+2=58, and with a ~6px tall mini font the bottom was at pixel 64 — 1 pixel off-screen. Changing spacerY from 2 to 1 moves the text up by 1 pixel so it fits within the visible area.
+
+## Clipping artifacts
+
+Those artifacts are from triangles with vertices that project to extreme screen coordinates — there's no screen-space clipping. Let me check the rendering code.
+
+Read Grapher.cpp (lines 301-380)
+
+No clipping at all — triangles are drawn even when vertices are far off-screen. Let me check the Point/pixel type to see how projected coordinates are stored, and add screen-space clipping.
+
+The issue is clear — DrawEdges and DrawSurface draw lines with no screen bounds checking. When a triangle has a vertex projected far off-screen (common at the mesh edges where the surface drops below the view), lines extend across the screen.
+
+The simplest fix is to skip triangles where any vertex is far off-screen. Let me add clipping in Grapher::Display():
+
+The fix skips any triangle where a vertex is more than 128 pixels outside the 128x64 screen. This prevents those long lines from being drawn while still allowing triangles that are partially on-screen. The artifacts from Sqrt(x^2+y^2)-3 should be gone now
+
+## Sample 3D Graphs
+
+Saddle (hyperbolic paraboloid): x^2-y^2
+Ripple (radial wave): Sin(Sqrt(x^2+y^2))
+Egg carton: Sin(x)*Cos(y)
+Gaussian bump (bell curve): e^(-(x^2+y^2))
+Monkey saddle: x^3-3*x*y^2

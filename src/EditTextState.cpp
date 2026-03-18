@@ -24,14 +24,13 @@ bool EditTextState::EnteredText(int mKey, bool shift)
 	else if (mKey == KEY_RIGHTP) { textBuffer = ")"; }
 	else if (mKey == KEY_XOT) { textBuffer = "X"; }
 	else if (mKey == KEY_LN) { textBuffer = shift ? "Exp(" : "Ln("; }
-	else if (mKey == KEY_LOG) { textBuffer = shift ? "10^(" : "Log("; }
+	else if (mKey == KEY_LOG) { textBuffer = shift ? "10^" : "Log("; }
 	else if (mKey == KEY_SIN) { textBuffer = shift ? "Asin(" : "Sin("; }
 	else if (mKey == KEY_COS) { textBuffer = shift ? "Acos(" : "Cos("; }
 	else if (mKey == KEY_TAN) { textBuffer = shift ? "Atan(" : "Tan("; }
-	else if (mKey == KEY_POWER) { textBuffer = "^("; }
+	else if (mKey == KEY_POWER) { textBuffer = "^"; }
 	else if (mKey == KEY_SQUARE) { textBuffer = shift ? "Sqrt(" : "^2"; }
-	else if (mKey == KEY_FRAC) { textBuffer = "Sqrt("; }
-	else if (mKey == KEY_EXP) { textBuffer = "Exp("; }
+	else if (mKey == KEY_EXP) { textBuffer = shift ? "Pi" : "*10^"; }
 	else
 	{
 		validText = false;
