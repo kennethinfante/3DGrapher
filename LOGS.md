@@ -332,3 +332,28 @@ Item	Status	Notes
 | 3.5 Timer API	| Skipped |	App is input-driven (getkey blocks), timers only needed for auto-rotation |
 
 All 4 phases of the PORT_PLAN are now complete. The port is fully done.
+
+## More improvements
+Good:
+math:
+    Pi constant
+    More functions
+    Error display
+    
+technical:
+    Remove the old Matrix classdeleted
+    Remove unused EVALD.h ErrMsgs
+    Shrink the binary
+
+Usability:
+    Show the equation on the graph screen
+    Multiple function colors - dithering patterns
+    Undo camera
+
+Rendering:
+    Z-sorting
+
+Nice to have:
+    Proper line clippingscreen bounds before drawing would fix this
+    Faster rotation
+    Adaptive grid resolution
