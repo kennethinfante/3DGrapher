@@ -193,8 +193,8 @@ bool Grapher::AutoZoom()
 		}
 	}
 
-	float yaw = 0;
-	float pitch = 45;
+	float yaw = this->ViewWindow->GetSettings().yawAngle;
+	float pitch = this->ViewWindow->GetSettings().pitchAngle;
 
 	cam.RotateGlobal(pitch, 0, yaw);
 
@@ -337,7 +337,6 @@ void Grapher::Display()
 
 			for (int index = 0; index < mObject.GetFaceCount(); index++)
 			{
-
 				Point A = mObject.GetPixel(mObject.GetIndice(index * 3 + 0));
 				Point B = mObject.GetPixel(mObject.GetIndice(index * 3 + 1));
 				Point C = mObject.GetPixel(mObject.GetIndice(index * 3 + 2));
@@ -352,7 +351,6 @@ void Grapher::Display()
 				Triangle shape;
 				shape.SetTriangle(A, B, C);
 				Vec4 normalVec = shape.GetNormal();
-				(void)shape.GetCenterPoint();
 
 				if (normalVec.z <= 0) //facing camera
 				{
@@ -387,7 +385,7 @@ void Grapher::Display()
 				const char *eq = (const char *)func[i]->GetEquation().GetText();
 				sprintf(label, "Z%d=", i + 1);
 				gRenderer->PrintTextMini(0, ey, label, 0);
-				gRenderer->PrintTextMini(12, ey, eq, 0);
+				gRenderer->PrintTextMini(15, ey, eq, 0);
 				ey += 7;
 			}
 		}

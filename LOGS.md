@@ -347,13 +347,13 @@ technical:
 
 Usability:
     Show the equation on the graph screen
-    Multiple function colors - dithering patterns
-    Undo camera
+    Undo camera (persist camera on re-enter)
 
 Rendering:
-    Z-sorting
 
 Nice to have:
+    Z-sorting
+    Multiple function colors - dithering patterns
     Proper line clippingscreen bounds before drawing would fix this
     Faster rotation
     Adaptive grid resolution
