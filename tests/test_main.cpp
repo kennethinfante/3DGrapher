@@ -5,6 +5,7 @@ int tests_failed = 0;
 
 void run_math3d_tests();
 void run_evald_tests();
+void run_clip_tests();
 
 int main()
 {
@@ -15,6 +16,9 @@ int main()
 
     printf("[evald]\n");
     run_evald_tests();
+
+    printf("[clip]\n");
+    run_clip_tests();
 
     printf("\n%d tests run, %d failed\n", tests_run, tests_failed);
     return tests_failed > 0 ? 1 : 0;

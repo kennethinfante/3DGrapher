@@ -350,10 +350,15 @@ Usability:
     Undo camera (persist camera on re-enter)
 
 Rendering:
+    Proper line clippingscreen bounds before drawing would fix this
 
-Nice to have:
+Not worth it:
     Z-sorting
     Multiple function colors - dithering patterns
-    Proper line clippingscreen bounds before drawing would fix this
     Faster rotation
     Adaptive grid resolution
+
+## Proper clipping
+The old clipping code clipped each endpoint independently — after clipping x1 to the screen edge, the new y1 could end up off-screen but was never re-checked. This caused lines to extend to wrong coordinates (the artifacts you saw).
+
+The new Cohen-Sutherland algorithm iteratively clips against all 4 edges until both endpoints are inside the screen or the line is fully rejected. Try Sqrt(x^2+y^2)-3 again — the artifacts at the cone's cut edge should be gone.
