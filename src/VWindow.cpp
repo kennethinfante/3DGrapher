@@ -318,7 +318,7 @@ VWindow::VWindow(Renderer* gRenderer) : GameStatus(gRenderer, VWINDOW)
 	grapherSettings.yScaling = 1.0;
 	grapherSettings.zScaling = 1.0;
 
-	grapherSettings.yawAngle = 0.0;
+	grapherSettings.yawAngle = 45.0;
 	grapherSettings.pitchAngle = 45.0;
 
 	grapherSettings.xCameraPos = 0.0;
