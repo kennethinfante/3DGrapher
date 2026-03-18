@@ -1,0 +1,42 @@
+#ifndef VIEW_H
+#define VIEW_H
+
+#include "Object.h"
+#include "VWindow.h"
+#include "Renderer.h"
+#include "Triangle.h"
+
+class View : public Object
+{
+	Mat4 OrthMat;
+	Vec4 rotHist;
+	Renderer * gRenderer;
+	VWindow * viewWindow;
+
+	float width;
+	float height;
+	float near;
+	float far;
+public:
+	View(Renderer* origRenderer, VWindow * origViewWindow);
+
+	bool RotateGlobal(const float& angdX, const float& angdY, const float& angdZ);
+
+	Vec4 TransformationCoor(const Vec4& vec1);
+
+	Vec4 Project3Dto2D(const Vec4& vec1);
+	Vec4 OrthProject(const Vec4& vec1);
+
+	void DrawLine3D(float x1, float y1, float z1, float x2, float y2, float z2, bool inBlack = true);
+
+	bool ViewBoundaries(const float& width, const float& height, const float& near, const float& far);
+
+	bool Reset(int widthRange = 10, int heightRange = 10);
+
+	Vec4& GetRotHist();
+
+	bool Zoom(float& percentage);
+
+};
+
+#endif //VIEW_H
