@@ -120,9 +120,9 @@ GrapherOverlay::GrapherOverlay(Renderer* mGRenderer, View * mCam, VWindow * orig
 	int btnW = 21;
 	int btnY = 7 * 8;
 #endif
-	this->TraceBut.SetPos(btnW * 0, btnY);
-	this->TraceBut.SetText("Trce");
-	this->TraceBut.SetTrigger(KEY_F1);
+	this->TraceBtn.SetPos(btnW * 0, btnY);
+	this->TraceBtn.SetText("Trce");
+	this->TraceBtn.SetTrigger(KEY_F1);
 
 	TraceLoc.x = 0.0f;
 	TraceLoc.y = 0.0f;
@@ -130,6 +130,9 @@ GrapherOverlay::GrapherOverlay(Renderer* mGRenderer, View * mCam, VWindow * orig
 
 	this->AutoZoom.SetPos(btnW * 1, btnY);
 	this->AutoZoom.SetText("Auto");
+
+	this->EscBtn.SetPos(btnW * 5, btnY);
+	this->EscBtn.SetText("Esc");
 
 	this->func = NULL;
 	cam = mCam;
@@ -145,7 +148,7 @@ bool GrapherOverlay::Input(key_event_t *ev, Function * functions[])
 {
 	if (UIMode == NONE)
 	{
-		if(TraceBut.HandleEvent(ev))
+		if(TraceBtn.HandleEvent(ev))
 		{
 			UIMode = TRACER;
 			this->func = functions[0];
@@ -183,9 +186,7 @@ bool GrapherOverlay::Input(key_event_t *ev, Function * functions[])
 			TraceLoc.y -= upY * step;
 			break;
 		case KEY_EXIT:
-			UIMode = NONE;
-			break;
-		case KEY_F1:
+		case KEY_F6:
 			UIMode = NONE;
 			break;
 		}
@@ -240,7 +241,11 @@ void GrapherOverlay::Display()
 	{
 		this->DrawCurser(PixelsLoc.x, PixelsLoc.y);
 		DrawCoor();
+		EscBtn.Render(gRenderer);
 	}
-	TraceBut.Render(gRenderer);
-	AutoZoom.Render(gRenderer);
+	else
+	{
+		TraceBtn.Render(gRenderer);
+		AutoZoom.Render(gRenderer);
+	}
 }

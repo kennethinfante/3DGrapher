@@ -165,9 +165,15 @@ void View::DrawAxisGizmo()
 
 	// Extract just the 3x3 rotation (ignore translation in column 3)
 	// Project unit vectors for X, Y, Z axes
-	int cx = gRenderer->SCREEN_WIDTH - 14;  // center of gizmo
+#ifdef FXCG50
+	int cx = gRenderer->SCREEN_WIDTH - 30;
+	int cy = 25;
+	int len = 20;
+#else
+	int cx = gRenderer->SCREEN_WIDTH - 14;
 	int cy = 14;
-	int len = 10; // axis line length in pixels
+	int len = 10;
+#endif
 
 	// X axis unit vector -> rotated
 	int xx = (int)(inv(0,0) * len);
@@ -226,4 +232,11 @@ void View::GetScreenToWorldXY(float &rightX, float &rightY, float &upX, float &u
 	// Screen-up (0, -1) in world XY (screen Y is flipped):
 	upX = -(-ay / det);
 	upY = -(ax / det);
+
+	// Normalize so movement is consistent regardless of zoom/scale
+	float rLen = sqrtf(rightX * rightX + rightY * rightY);
+	if (rLen > 0.0001f) { rightX /= rLen; rightY /= rLen; }
+
+	float uLen = sqrtf(upX * upX + upY * upY);
+	if (uLen > 0.0001f) { upX /= uLen; upY /= uLen; }
 }

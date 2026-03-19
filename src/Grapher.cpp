@@ -112,7 +112,7 @@ bool Grapher::Reset()
 
 #ifdef FXCG50
 	// Zoom out a bit so the graph fits comfortably on the larger screen
-	float zoomOut = 1.5;
+	float zoomOut = 1.7;
 	cam.Zoom(zoomOut);
 #endif
 

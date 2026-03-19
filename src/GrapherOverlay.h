@@ -29,11 +29,12 @@ class GrapherOverlay
 
 	UIModes UIMode;
 
-	ButtonUI TraceBut;
+	ButtonUI TraceBtn;
 	Vec4 TraceLoc;
 	Point PixelsLoc;
 
 	ButtonUI AutoZoom;
+	ButtonUI EscBtn;
 
 	Function *func;
 
