@@ -1,5 +1,17 @@
 #include "Grapher.h"
 
+#ifdef FXCG50
+// Colors for each function (Z1-Z6) on CG50
+static const int funcColors[6] = {
+	C_BLUE,                  // Z1
+	C_RED,                   // Z2
+	C_GREEN,                 // Z3
+	C_RGB(255, 165, 0),      // Z4 orange
+	C_RGB(128, 0, 128),      // Z5 purple
+	C_RGB(0, 128, 128)       // Z6 teal
+};
+#endif
+
 Grapher::Grapher(Renderer* origRenderer, VWindow * origViewWindow) : GameStatus(origRenderer, GRAPHER), cam(origRenderer, origViewWindow), UIOverlay(origRenderer, &cam, origViewWindow), projectionDirty(true)
 {
 	this->ViewWindow = origViewWindow;
@@ -17,7 +29,11 @@ bool Grapher::LoadFunctions(Function equation[6])
 		}
 	}
 
+#ifdef FXCG50
+	int freeBytes = 200000;  // CG50 has ~512KB RAM
+#else
 	int freeBytes = 17928;
+#endif
 	int memoryUseSoFar = 0;
 	freeBytes = freeBytes - memoryUseSoFar;
 
@@ -325,6 +341,106 @@ void Grapher::Display()
 {
 	gRenderer->ClearScreen();
 
+	const int screenW = gRenderer->SCREEN_WIDTH;
+	const int screenH = gRenderer->SCREEN_HEIGHT;
+	const int margin = screenW;
+	const int maxX = screenW * 2;
+	const int maxY = screenH * 3;
+	bool useTriMesh = ViewWindow->GetSettings().useTriangleMesh;
+	bool solidMesh = ViewWindow->GetSettings().SolidMesh;
+
+#ifdef FXCG50
+	// CG50: Collect all faces for Z-sorting, then draw with color
+	struct SortFace {
+		float z;
+		int funcIdx;
+		int faceIdx;
+	};
+
+	// Count total faces
+	int totalFaces = 0;
+	for (int i = 0; i < 6; i++)
+		if (func[i]->IsDrawable())
+			totalFaces += func[i]->GetObject().GetFaceCount();
+
+	SortFace* faces = new SortFace[totalFaces];
+	int faceCount = 0;
+
+	for (int i = 0; i < 6; i++)
+	{
+		if (func[i]->IsDrawable())
+		{
+			Mesh& mObject = func[i]->GetObject();
+			for (int index = 0; index < mObject.GetFaceCount(); index++)
+			{
+				Point A = mObject.GetPixel(mObject.GetIndice(index * 3 + 0));
+				Point B = mObject.GetPixel(mObject.GetIndice(index * 3 + 1));
+				Point C = mObject.GetPixel(mObject.GetIndice(index * 3 + 2));
+
+				if (A.x < -margin || A.x > maxX || A.y < -margin || A.y > maxY ||
+				    B.x < -margin || B.x > maxX || B.y < -margin || B.y > maxY ||
+				    C.x < -margin || C.x > maxX || C.y < -margin || C.y > maxY)
+					continue;
+
+				faces[faceCount].z = (A.z + B.z + C.z) / 3.0f;
+				faces[faceCount].funcIdx = i;
+				faces[faceCount].faceIdx = index;
+				faceCount++;
+			}
+		}
+	}
+
+	// Simple insertion sort (back-to-front, farthest first)
+	for (int i = 1; i < faceCount; i++)
+	{
+		SortFace key = faces[i];
+		int j = i - 1;
+		while (j >= 0 && faces[j].z < key.z)
+		{
+			faces[j + 1] = faces[j];
+			j--;
+		}
+		faces[j + 1] = key;
+	}
+
+	// Draw sorted faces with per-function colors
+	for (int f = 0; f < faceCount; f++)
+	{
+		int i = faces[f].funcIdx;
+		int index = faces[f].faceIdx;
+		Mesh& mObject = func[i]->GetObject();
+		int color = funcColors[i];
+
+		Point A = mObject.GetPixel(mObject.GetIndice(index * 3 + 0));
+		Point B = mObject.GetPixel(mObject.GetIndice(index * 3 + 1));
+		Point C = mObject.GetPixel(mObject.GetIndice(index * 3 + 2));
+
+		Triangle shape;
+		shape.SetTriangle(A, B, C);
+		Vec4 normalVec = shape.GetNormal();
+
+		if (normalVec.z <= 0)
+		{
+			shape.DrawEdgesColor(gRenderer, color);
+		}
+		else
+		{
+			if (solidMesh)
+			{
+				shape.DrawSurfaceColor(gRenderer, color);
+				shape.DrawEdgesColor(gRenderer, C_BLACK, true, true, !useTriMesh);
+			}
+			else
+			{
+				shape.DrawEdgesColor(gRenderer, color);
+			}
+		}
+	}
+
+	delete[] faces;
+
+#else
+	// fx-9750GIII: Draw immediately without sorting (RAM too limited)
 	for (int i = 0; i < 6; i++)
 	{
 		if (func[i]->IsDrawable())
@@ -337,40 +453,42 @@ void Grapher::Display()
 				Point B = mObject.GetPixel(mObject.GetIndice(index * 3 + 1));
 				Point C = mObject.GetPixel(mObject.GetIndice(index * 3 + 2));
 
-				// Skip triangles with vertices far off-screen
-				const int margin = 128;
-				if (A.x < -margin || A.x > 255 || A.y < -margin || A.y > 191 ||
-				    B.x < -margin || B.x > 255 || B.y < -margin || B.y > 191 ||
-				    C.x < -margin || C.x > 255 || C.y < -margin || C.y > 191)
+				if (A.x < -margin || A.x > maxX || A.y < -margin || A.y > maxY ||
+				    B.x < -margin || B.x > maxX || B.y < -margin || B.y > maxY ||
+				    C.x < -margin || C.x > maxX || C.y < -margin || C.y > maxY)
 					continue;
 
 				Triangle shape;
 				shape.SetTriangle(A, B, C);
 				Vec4 normalVec = shape.GetNormal();
 
-				if (normalVec.z <= 0) //facing camera
+				if (normalVec.z <= 0)
 				{
-					shape.DrawEdges(gRenderer, true, true, !(ViewWindow->GetSettings().useTriangleMesh), true);
+					shape.DrawEdges(gRenderer, true, true, !useTriMesh, true);
 				}
 				else
 				{
-					if (ViewWindow->GetSettings().SolidMesh)
+					if (solidMesh)
 					{
 						shape.DrawSurface(gRenderer);
-						shape.DrawEdges(gRenderer, true, true, !(ViewWindow->GetSettings().useTriangleMesh), false);
+						shape.DrawEdges(gRenderer, true, true, !useTriMesh, false);
 					}
 					else
 					{
-						shape.DrawEdges(gRenderer, true, true, !(ViewWindow->GetSettings().useTriangleMesh), true);
+						shape.DrawEdges(gRenderer, true, true, !useTriMesh, true);
 					}
 				}
 			}
 		}
 	}
+#endif
 
 	cam.DrawAxisGizmo();
 
-	// Show active equations at top-left (hide when trace is active to avoid overlap)
+#ifdef FXCG50
+	// CG50: No labels needed — functions are distinguished by color
+#else
+	// fx: Show active equations at top-left (hide when trace is active)
 	if (!UIOverlay.IsTraceActive())
 	{
 		int ey = 0;
@@ -387,6 +505,7 @@ void Grapher::Display()
 			}
 		}
 	}
+#endif
 
 	UIOverlay.Display();
 

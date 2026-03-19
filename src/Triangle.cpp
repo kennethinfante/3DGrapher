@@ -97,6 +97,68 @@ void Triangle::DrawSurface(const Renderer* gRenderer)
 }
 
 
+void Triangle::DrawEdgesColor(const Renderer* gRenderer, int color, bool P1toP2, bool P2toP3, bool P3toP1) const
+{
+	if (P1toP2)
+		gRenderer->DrawLineColor(P1.x, P1.y, P2.x, P2.y, color);
+	if (P2toP3)
+		gRenderer->DrawLineColor(P2.x, P2.y, P3.x, P3.y, color);
+	if (P3toP1)
+		gRenderer->DrawLineColor(P3.x, P3.y, P1.x, P1.y, color);
+}
+
+void Triangle::DrawSurfaceColor(const Renderer* gRenderer, int color)
+{
+	Point* Points[3];
+	Points[0] = &P1;
+	Points[1] = &P2;
+	Points[2] = &P3;
+
+	for (int i = 0; i < 2; i++)
+	{
+		int min = i;
+		for (int j = i; j < 3; j++)
+		{
+			if (Points[j]->y <= Points[min]->y)
+				min = j;
+		}
+		Point* temp = Points[i];
+		Points[i] = Points[min];
+		Points[min] = temp;
+	}
+
+	float ex = 0.0;
+	float sx = 0.0;
+	bool horizontalEX = false;
+	if (Points[0]->y != Points[1]->y)
+		ex = ((float(Points[1]->x) - float(Points[0]->x)) / (float(Points[1]->y) - float(Points[0]->y)));
+	else
+		horizontalEX = true;
+
+	if (Points[0]->y != Points[2]->y)
+		sx = ((float(Points[2]->x) - float(Points[0]->x)) / (float(Points[2]->y) - float(Points[0]->y)));
+
+	if (!horizontalEX)
+	{
+		for (int y = Points[0]->y; y < Points[1]->y; y++)
+		{
+			int x1 = ex * float(y - Points[0]->y) + Points[0]->x;
+			int x2 = sx * float(y - Points[0]->y) + Points[0]->x;
+			gRenderer->DrawLineColor(x1, y, x2, y, color);
+		}
+	}
+
+	if (Points[1]->y != Points[2]->y)
+		ex = ((float(Points[2]->x) - float(Points[1]->x)) / (float(Points[2]->y) - float(Points[1]->y)));
+
+	for (int y = Points[1]->y; y < Points[2]->y; y++)
+	{
+		int x2 = ex * float(y - Points[1]->y) + Points[1]->x;
+		int x1 = sx * float(y - Points[0]->y) + Points[0]->x;
+		gRenderer->DrawLineColor(x1, y, x2, y, color);
+	}
+}
+
 Point Triangle::GetCenterPoint()
 {
 	Point Centre;

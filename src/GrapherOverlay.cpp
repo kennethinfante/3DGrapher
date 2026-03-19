@@ -113,7 +113,14 @@ GrapherOverlay::GrapherOverlay(Renderer* mGRenderer, View * mCam, VWindow * orig
 	this->gRenderer = mGRenderer;
 	UIMode = NONE;
 
-	this->TraceBut.SetPos(21 * 0, 7 * 8);
+#ifdef FXCG50
+	int btnW = 66;
+	int btnY = 224 - 14;
+#else
+	int btnW = 21;
+	int btnY = 7 * 8;
+#endif
+	this->TraceBut.SetPos(btnW * 0, btnY);
 	this->TraceBut.SetText("Trce");
 	this->TraceBut.SetTrigger(KEY_F1);
 
@@ -121,7 +128,7 @@ GrapherOverlay::GrapherOverlay(Renderer* mGRenderer, View * mCam, VWindow * orig
 	TraceLoc.y = 0.0f;
 	TraceLoc.z = 0.0f;
 
-	this->AutoZoom.SetPos(21 * 1, 7 * 8);
+	this->AutoZoom.SetPos(btnW * 1, btnY);
 	this->AutoZoom.SetText("Auto");
 
 	this->func = NULL;

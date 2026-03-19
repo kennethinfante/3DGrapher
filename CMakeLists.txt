@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.15)
 project(3DGrapherKen C CXX)
 
 include(GenerateG1A)
+include(GenerateG3A)
+include(GenerateHH2Bin)
 include(Fxconv)
 
 find_package(Gint 2.11 REQUIRED)
@@ -31,13 +33,20 @@ set(SOURCES
 )
 
 set(ASSETS)
+set(ASSETS_fx)
+set(ASSETS_cg)
 
-fxconv_declare_assets(${ASSETS})
+fxconv_declare_assets(${ASSETS} ${ASSETS_fx} ${ASSETS_cg} WITH_METADATA)
 
-add_executable(3DGrapherKen ${SOURCES} ${ASSETS})
+add_executable(3DGrapherKen ${SOURCES} ${ASSETS} ${ASSETS_${FXSDK_PLATFORM}})
 target_compile_options(3DGrapherKen PRIVATE -Wall -Os)
 target_compile_options(3DGrapherKen PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-nostdinc++ -fno-rtti -fno-exceptions>)
 target_link_libraries(3DGrapherKen Gint::Gint)
 
-generate_g1a(TARGET 3DGrapherKen OUTPUT "3DGraph.g1a"
+if("${FXSDK_PLATFORM_LONG}" STREQUAL fx9860G)
+  generate_g1a(TARGET 3DGrapherKen OUTPUT "3DGraph.g1a"
     NAME "3DGraph" ICON assets-fx/icon.png)
+elseif("${FXSDK_PLATFORM_LONG}" STREQUAL fxCG50)
+  generate_g3a(TARGET 3DGrapherKen OUTPUT "3DGraph.g3a"
+    NAME "3DGraph" ICONS assets-cg/icon-uns.png assets-cg/icon-sel.png)
+endif()

@@ -1,8 +1,13 @@
 #ifndef BUTTONUI_H
 #define BUTTONUI_H
 
+#ifdef FXCG50
+#define BUTTON_WIDTH 64
+#define BUTTON_HEIGHT 14
+#else
 #define BUTTON_WIDTH 20
 #define BUTTON_HEIGHT 7
+#endif
 
 #include "Point.h"
 #include "uString.h"

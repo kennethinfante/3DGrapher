@@ -29,6 +29,7 @@ public:
 	Renderer(const int& width, const int& height);
 
 	void DrawLine(int x1, int y1, int x2, int y2, bool inBlack = true) const;
+	void DrawLineColor(int x1, int y1, int x2, int y2, int color) const;
 
 	//drawType = 0 (overwrite)
 	void PrintTextMini(const int& x, const int& y, const uString& s, const int& drawType) const;

@@ -115,19 +115,27 @@ Menu::Menu(Renderer* origRenderer) : GameStatus(origRenderer, MAINMENU)
 {
 	this->funcSelector = 0;
 
-	this->selectBut.SetPos(21 * 0, 7 * 8);
+#ifdef FXCG50
+	int btnW = 66;
+	int btnY = 224 - 14;
+#else
+	int btnW = 21;
+	int btnY = 7 * 8;
+#endif
+
+	this->selectBut.SetPos(btnW * 0, btnY);
 	this->selectBut.SetText("Sel");
 	this->selectBut.SetTrigger(KEY_F1);
 
-	this->DeleteBut.SetPos(21 * 1, 7 * 8);
+	this->DeleteBut.SetPos(btnW * 1, btnY);
 	this->DeleteBut.SetText("Del");
 	this->DeleteBut.SetTrigger(KEY_F2);
 
-	this->drawBut.SetPos(21 * 5, 7 * 8);
+	this->drawBut.SetPos(btnW * 5, btnY);
 	this->drawBut.SetText("Draw");
 	this->drawBut.SetTrigger(KEY_F6);
 
-	this->VWindowBut.SetPos(21 * 2, 7 * 8);
+	this->VWindowBut.SetPos(btnW * 2, btnY);
 	this->VWindowBut.SetText("VWin");
 	this->VWindowBut.SetTrigger(KEY_F3);
 }

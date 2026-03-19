@@ -17,6 +17,14 @@ void Renderer::DrawLine(int x1, int y1, int x2, int y2, bool inBlack) const
 	dline(x1, y1, x2, y2, inBlack ? C_BLACK : C_WHITE);
 }
 
+void Renderer::DrawLineColor(int x1, int y1, int x2, int y2, int color) const
+{
+	if (!clip_line(x1, y1, x2, y2, SCREEN_WIDTH, SCREEN_HEIGHT))
+		return;
+
+	dline(x1, y1, x2, y2, color);
+}
+
 
 void Renderer::PrintTextMini(const int& x, const int& y, const uString& s, const int& drawType) const
 {

@@ -52,39 +52,47 @@ EditTextState::EditTextState(Renderer* gRenderer) : GameStatus(gRenderer, EDITTE
 	curserStart = curserPos;
 	buttonState = MAIN_BUT;
 
-	this->xVarBut.SetPos(21 * 0, 7 * 8);
+#ifdef FXCG50
+	int btnW = 66;
+	int btnY = 224 - 14;
+#else
+	int btnW = 21;
+	int btnY = 7 * 8;
+#endif
+
+	this->xVarBut.SetPos(btnW * 0, btnY);
 	this->xVarBut.SetText("X");
 	this->xVarBut.SetTrigger(KEY_F1);
 
-	this->yVarBut.SetPos(21 * 1, 7 * 8);
+	this->yVarBut.SetPos(btnW * 1, btnY);
 	this->yVarBut.SetText("Y");
 	this->yVarBut.SetTrigger(KEY_F2);
 
-	this->FunctBut.SetPos(21 * 3, 7 * 8);
+	this->FunctBut.SetPos(btnW * 3, btnY);
 	this->FunctBut.SetText("FUNC");
 	this->FunctBut.SetTrigger(KEY_F4);
 
-	this->unitStep.SetPos(21 * 0, 7 * 8);
+	this->unitStep.SetPos(btnW * 0, btnY);
 	this->unitStep.SetText("USTP");
 	this->unitStep.SetTrigger(KEY_F1);
 
-	this->rampFunc.SetPos(21 * 1, 7 * 8);
+	this->rampFunc.SetPos(btnW * 1, btnY);
 	this->rampFunc.SetText("RAMP");
 	this->rampFunc.SetTrigger(KEY_F2);
 
-	this->rectFunction.SetPos(21 * 2, 7 * 8);
+	this->rectFunction.SetPos(btnW * 2, btnY);
 	this->rectFunction.SetText("RECT");
 	this->rectFunction.SetTrigger(KEY_F3);
 
-	this->TriangleFunc.SetPos(21 * 3, 7 * 8);
+	this->TriangleFunc.SetPos(btnW * 3, btnY);
 	this->TriangleFunc.SetText("TRI");
 	this->TriangleFunc.SetTrigger(KEY_F4);
 
-	this->SignumFunc.SetPos(21 * 4, 7 * 8);
+	this->SignumFunc.SetPos(btnW * 4, btnY);
 	this->SignumFunc.SetText("SGN");
 	this->SignumFunc.SetTrigger(KEY_F5);
 
-	this->SincFunc.SetPos(21 * 5, 7 * 8);
+	this->SincFunc.SetPos(btnW * 5, btnY);
 	this->SincFunc.SetText("SINC");
 	this->SincFunc.SetTrigger(KEY_F6);
 }
@@ -262,14 +270,22 @@ void EditTextState::Display()
 	//clear where buttons go
 	Point ButTop;
 	ButTop.x = 0;
+#ifdef FXCG50
+	ButTop.y = 224 - 14;
+#else
 	ButTop.y = 7 * 8;
+#endif
 
 	Point ButBot;
-	ButBot.x = 127;
-	ButBot.y = 63;
+	ButBot.x = gRenderer->SCREEN_WIDTH - 1;
+	ButBot.y = gRenderer->SCREEN_HEIGHT - 1;
 	gRenderer->ClearScreen(ButTop, ButBot);
 
+#ifdef FXCG50
+	int maxLength = 60;
+#else
 	int maxLength = 18;
+#endif
 
 	if (curserPos > curserStart + maxLength)
 	{

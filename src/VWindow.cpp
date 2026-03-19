@@ -307,10 +307,18 @@ VWindow::VWindow(Renderer* gRenderer) : GameStatus(gRenderer, VWINDOW)
 {
 	grapherSettings.xMin = -3.0;
 	grapherSettings.xMax = 3.0;
+#ifdef FXCG50
+	grapherSettings.xGridRes = 20;
+#else
 	grapherSettings.xGridRes = 10;
+#endif
 	grapherSettings.yMin = -3.0;
 	grapherSettings.yMax = 3.0;
+#ifdef FXCG50
+	grapherSettings.yGridRes = 20;
+#else
 	grapherSettings.yGridRes = 10;
+#endif
 
 	grapherSettings.zMin = -3.0;
 	grapherSettings.zMax = 3.0;

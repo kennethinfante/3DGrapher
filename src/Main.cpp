@@ -8,7 +8,11 @@ int main(void)
 {
 	//change resolution of application here
 	//heap-allocated to avoid stack overflow on the calculator
+#ifdef FXCG50
+	Game *application = new Game(396, 224);
+#else
 	Game *application = new Game(128, 64);
+#endif
 
 	bool quit = false;
 	while (!quit)
