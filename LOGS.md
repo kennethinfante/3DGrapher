@@ -439,3 +439,14 @@ the spacing are enough for now. However I notice something, the cursor is not ap
 The CG50 default font is a proportional 8x9 font — not fixed-width! That's why the cursor drifts. Each character has a different width, so curserPos * fontWidth doesn't work.
 
 The simplest fix: use dsize() to measure the actual pixel width of the displayed text up to the cursor position.
+
+## Multiple VWindow PrintSetting
+Those are overloads — same function name but different parameter types:
+
+* PrintSetting(int value, ...) — for integer settings (XRes, YRes)
+* PrintSetting(float value, ...) — for float settings (Xmin, Xmax, scaling, angles)
+* PrintSetting(bool value, ...) — for boolean settings (Ngon, Solid, Axes)
+
+C++ picks the right one automatically based on the argument type. So PrintSetting(grapherSettings.xMin, "Xmin") calls the float version, PrintSetting(grapherSettings.xGridRes, "XRes") calls the int version, etc.
+
+The annoying part is that the layout constants (rowH, labelX, valueX, MAXNUMOFSETTINGS) are duplicated across all three. I could extract those into a helper, but it would be extra abstraction for minimal benefit. Want me to clean that up or leave it?

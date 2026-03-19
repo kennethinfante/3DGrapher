@@ -4,12 +4,26 @@
 bool VWindow::PrintSetting(int value, const uString& title)
 {
 	char s[20];
-	gRenderer->PrintTextXY(0, (this->counter + 1) * 8, title, this->curserPos == this->counter + this->FirstSettingsNum);
+#ifdef FXCG50
+	int rowH = 28;
+	int labelX = 0;
+	int valueX = 100;
+#else
+	int rowH = 8;
+	int labelX = 0;
+	int valueX = 35;
+#endif
+	int y = (this->counter + 1) * rowH;
+	gRenderer->PrintTextXY(labelX, y, title, this->curserPos == this->counter + this->FirstSettingsNum);
 	sprintf(s, "%d", value);
-	gRenderer->PrintTextXY(35, (this->counter + 1) * 8, s, this->curserPos == this->counter + this->FirstSettingsNum);
+	gRenderer->PrintTextXY(valueX, y, s, this->curserPos == this->counter + this->FirstSettingsNum);
 	this->counter++;
 
+#ifdef FXCG50
+	const int MAXNUMOFSETTINGS = 7;
+#else
 	const int MAXNUMOFSETTINGS = 6;
+#endif
 	if (this->counter >= MAXNUMOFSETTINGS)
 	{
 		return false;
@@ -20,12 +34,26 @@ bool VWindow::PrintSetting(int value, const uString& title)
 bool VWindow::PrintSetting(float value, const uString& title)
 {
 	char s[20];
-	gRenderer->PrintTextXY(0, (this->counter + 1) * 8, title, this->curserPos == this->counter + this->FirstSettingsNum);
+#ifdef FXCG50
+	int rowH = 28;
+	int labelX = 0;
+	int valueX = 100;
+#else
+	int rowH = 8;
+	int labelX = 0;
+	int valueX = 35;
+#endif
+	int y = (this->counter + 1) * rowH;
+	gRenderer->PrintTextXY(labelX, y, title, this->curserPos == this->counter + this->FirstSettingsNum);
 	ftoa(s, value);
-	gRenderer->PrintTextXY(35, (this->counter + 1) * 8, s, this->curserPos == this->counter + this->FirstSettingsNum);
+	gRenderer->PrintTextXY(valueX, y, s, this->curserPos == this->counter + this->FirstSettingsNum);
 	this->counter++;
 
+#ifdef FXCG50
+	const int MAXNUMOFSETTINGS = 7;
+#else
 	const int MAXNUMOFSETTINGS = 6;
+#endif
 	if (this->counter >= MAXNUMOFSETTINGS)
 	{
 		return false;
@@ -36,7 +64,17 @@ bool VWindow::PrintSetting(float value, const uString& title)
 bool VWindow::PrintSetting(bool value, const uString& title)
 {
 	char s[20];
-	gRenderer->PrintTextXY(0, (this->counter + 1) * 8, title, this->curserPos == this->counter + this->FirstSettingsNum);
+#ifdef FXCG50
+	int rowH = 28;
+	int labelX = 0;
+	int valueX = 100;
+#else
+	int rowH = 8;
+	int labelX = 0;
+	int valueX = 35;
+#endif
+	int y = (this->counter + 1) * rowH;
+	gRenderer->PrintTextXY(labelX, y, title, this->curserPos == this->counter + this->FirstSettingsNum);
 
 	if (value)
 	{
@@ -46,10 +84,14 @@ bool VWindow::PrintSetting(bool value, const uString& title)
 	{
 		sprintf(s, "False");
 	}
-	gRenderer->PrintTextXY(35, (this->counter + 1) * 8, s, this->curserPos == this->counter + this->FirstSettingsNum);
+	gRenderer->PrintTextXY(valueX, y, s, this->curserPos == this->counter + this->FirstSettingsNum);
 	this->counter++;
 
+#ifdef FXCG50
+	const int MAXNUMOFSETTINGS = 7;
+#else
 	const int MAXNUMOFSETTINGS = 6;
+#endif
 	if (this->counter >= MAXNUMOFSETTINGS)
 	{
 		return false;
@@ -59,12 +101,23 @@ bool VWindow::PrintSetting(bool value, const uString& title)
 
 void VWindow::DrawSettings()
 {
-	int yPos = (curserPos - FirstSettingsNum + 1) * 8;
-	gRenderer->DrawBox(0, yPos, 127, yPos + 8, 0);
+#ifdef FXCG50
+	int rowH = 28;
+	int maxVisible = 7;
+	int colonX = 90;
+	int boxRight = 395;
+#else
+	int rowH = 8;
+	int maxVisible = 6;
+	int colonX = 6 * 5;
+	int boxRight = 127;
+#endif
+	int yPos = (curserPos - FirstSettingsNum + 1) * rowH;
+	gRenderer->DrawBox(0, yPos, boxRight, yPos + rowH, 0);
 
-	for (int i = 0; i < 6; i++)
+	for (int i = 0; i < maxVisible; i++)
 	{
-		gRenderer->PrintTextXY(6 * 5, (i + 1) * 8, ":", curserPos == FirstSettingsNum + i);
+		gRenderer->PrintTextXY(colonX, (i + 1) * rowH, ":", curserPos == FirstSettingsNum + i);
 	}
 
 	this->counter = 0;
@@ -173,12 +226,21 @@ uString VWindow::TextInput(key_event_t *ev)
 	uString text = this->GetCurrentDataString();
 
 	Point TL;
+#ifdef FXCG50
+	TL.x = 100;
+#else
 	TL.x = 35;
+#endif
 	TL.y = this->GetCurserYPos();
 
 	Point BR;
+#ifdef FXCG50
+	BR.x = 395;
+	BR.y = TL.y + 28;
+#else
 	BR.x = 127;
 	BR.y = TL.y + 8;
+#endif
 
 	EditTextState EditText(this->gRenderer);
 
@@ -440,7 +502,12 @@ Settings& VWindow::GetSettings()
 
 int VWindow::GetCurserYPos()
 {
-	return 8 * (this->curserPos - this->FirstSettingsNum + 1);
+#ifdef FXCG50
+	int rowH = 28;
+#else
+	int rowH = 8;
+#endif
+	return rowH * (this->curserPos - this->FirstSettingsNum + 1);
 }
 
 uString VWindow::GetCurrentDataString()

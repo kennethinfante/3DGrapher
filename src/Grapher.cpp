@@ -227,155 +227,155 @@ bool Grapher::AutoZoom()
 
 bool Grapher::Input()
 {
-#ifdef FXCG50
-	// CG50: Instant first press, fast repeat when held
-	keydev_set_standard_repeats(keydev_std(), 150000, 50000);  // 150ms initial, 50ms repeat
-	key_event_t ev = getkey_opt(GETKEY_REP_ALL, NULL);
+// #ifdef FXCG50
+// 	// CG50: Instant first press, fast repeat when held
+// 	keydev_set_standard_repeats(keydev_std(), 150000, 50000);  // 150ms initial, 50ms repeat
+// 	key_event_t ev = getkey_opt(GETKEY_REP_ALL, NULL);
 
-	UIOverlay.Input(&ev, func);
-	if (UIOverlay.InputFromGrapherOverlay())
-		return true;
+// 	UIOverlay.Input(&ev, func);
+// 	if (UIOverlay.InputFromGrapherOverlay())
+// 		return true;
 
-	{
-		bool cameraMoved = true;
-		switch (ev.key)
-		{
-		case KEY_RIGHT:
-			cam.RotateGlobal(0, 0, 5);
-			break;
-		case KEY_LEFT:
-			cam.RotateGlobal(0, 0, -5);
-			break;
+// 	{
+// 		bool cameraMoved = true;
+// 		switch (ev.key)
+// 		{
+// 		case KEY_RIGHT:
+// 			cam.RotateGlobal(0, 0, 5);
+// 			break;
+// 		case KEY_LEFT:
+// 			cam.RotateGlobal(0, 0, -5);
+// 			break;
 
-		case KEY_UP:
-		{
-			float zAng = cam.GetRotHist()(2) * (3.14159265 / 180.0);
-			cam.RotateGlobal(-5 * cos(zAng), -5 * sin(zAng), 0);
-			break;
-		}
-		case KEY_DOWN:
-		{
-			float zAng = cam.GetRotHist()(2) * (3.14159265 / 180.0);
-			cam.RotateGlobal(5 * cos(zAng), 5 * sin(zAng), 0);
-			break;
-		}
+// 		case KEY_UP:
+// 		{
+// 			float zAng = cam.GetRotHist()(2) * (3.14159265 / 180.0);
+// 			cam.RotateGlobal(-5 * cos(zAng), -5 * sin(zAng), 0);
+// 			break;
+// 		}
+// 		case KEY_DOWN:
+// 		{
+// 			float zAng = cam.GetRotHist()(2) * (3.14159265 / 180.0);
+// 			cam.RotateGlobal(5 * cos(zAng), 5 * sin(zAng), 0);
+// 			break;
+// 		}
 
-		case KEY_8:   cam.TranslationLocal(0, -0.5, 0); break;
-		case KEY_2:   cam.TranslationLocal(0, 0.5, 0); break;
-		case KEY_4:   cam.TranslationLocal(-0.5, 0, 0); break;
-		case KEY_6:   cam.TranslationLocal(0.5, 0, 0); break;
+// 		case KEY_8:   cam.TranslationLocal(0, -0.5, 0); break;
+// 		case KEY_2:   cam.TranslationLocal(0, 0.5, 0); break;
+// 		case KEY_4:   cam.TranslationLocal(-0.5, 0, 0); break;
+// 		case KEY_6:   cam.TranslationLocal(0.5, 0, 0); break;
 
-		case KEY_ADD: { float p = 0.95; cam.Zoom(p); break; }
-		case KEY_SUB: { float p = 1.05; cam.Zoom(p); break; }
+// 		case KEY_ADD: { float p = 0.95; cam.Zoom(p); break; }
+// 		case KEY_SUB: { float p = 1.05; cam.Zoom(p); break; }
 
-		case KEY_F2:
-			this->AutoZoom();
-			break;
+// 		case KEY_F2:
+// 			this->AutoZoom();
+// 			break;
 
-		case KEY_EXIT:
-			this->nextState = MAINMENU;
-			return false;
+// 		case KEY_EXIT:
+// 			this->nextState = MAINMENU;
+// 			return false;
 
-		default:
-			cameraMoved = false;
-			break;
-		}
+// 		default:
+// 			cameraMoved = false;
+// 			break;
+// 		}
 
-		if (cameraMoved)
-			projectionDirty = true;
-	}
+// 		if (cameraMoved)
+// 			projectionDirty = true;
+// 	}
 
-	return true;
+// 	return true;
 
-#else
-	// fx-9750GIII: Blocking input (one action per keypress)
-	key_event_t ev = getkey();
+// #else
+// fx-9750GIII: Blocking input (one action per keypress)
+key_event_t ev = getkey();
 
-	//first see if a UI event has occured
-	UIOverlay.Input(&ev, func);
+//first see if a UI event has occured
+UIOverlay.Input(&ev, func);
 
-	if (!UIOverlay.InputFromGrapherOverlay())
-	{
-		bool cameraMoved = true;
-		switch (ev.key)
-		{
-		case KEY_RIGHT:
-			cam.RotateGlobal(0, 0, 5);
-			break;
-		case KEY_LEFT:
-			cam.RotateGlobal(0, 0, -5);
-			break;
+if (!UIOverlay.InputFromGrapherOverlay())
+{
+    bool cameraMoved = true;
+    switch (ev.key)
+    {
+    case KEY_RIGHT:
+        cam.RotateGlobal(0, 0, 5);
+        break;
+    case KEY_LEFT:
+        cam.RotateGlobal(0, 0, -5);
+        break;
 
-		case KEY_UP:
-		{
-			float zAng = cam.GetRotHist()(2);
-			zAng = zAng * (3.14159265 / 180.0);
-			cam.RotateGlobal(-5 * cos(zAng), -5 * sin(zAng), 0);
-			break;
-		}
-		case KEY_DOWN:
-		{
-			float zAng = cam.GetRotHist()(2);
-			zAng = zAng * (3.14159265 / 180.0);
-			cam.RotateGlobal(5 * cos(zAng), 5 * sin(zAng), 0);
-			break;
-		}
+    case KEY_UP:
+    {
+        float zAng = cam.GetRotHist()(2);
+        zAng = zAng * (3.14159265 / 180.0);
+        cam.RotateGlobal(-5 * cos(zAng), -5 * sin(zAng), 0);
+        break;
+    }
+    case KEY_DOWN:
+    {
+        float zAng = cam.GetRotHist()(2);
+        zAng = zAng * (3.14159265 / 180.0);
+        cam.RotateGlobal(5 * cos(zAng), 5 * sin(zAng), 0);
+        break;
+    }
 
-		//up
-		case KEY_8:
-			cam.TranslationLocal(0, -0.5, 0);
-			break;
+    //up
+    case KEY_8:
+        cam.TranslationLocal(0, -0.5, 0);
+        break;
 
-		//down
-		case KEY_2:
-			cam.TranslationLocal(0, 0.5, 0);
-			break;
+    //down
+    case KEY_2:
+        cam.TranslationLocal(0, 0.5, 0);
+        break;
 
-		//left
-		case KEY_4:
-			cam.TranslationLocal(-0.5, 0, 0);
-			break;
+    //left
+    case KEY_4:
+        cam.TranslationLocal(-0.5, 0, 0);
+        break;
 
-		//right
-		case KEY_6:
-			cam.TranslationLocal(0.5, 0, 0);
-			break;
+    //right
+    case KEY_6:
+        cam.TranslationLocal(0.5, 0, 0);
+        break;
 
-		case KEY_ADD:
-		{
-			float per = 0.95;
-			cam.Zoom(per);
-			break;
-		}
+    case KEY_ADD:
+    {
+        float per = 0.95;
+        cam.Zoom(per);
+        break;
+    }
 
-		case KEY_SUB:
-		{
-			float per = 1.05;
-			cam.Zoom(per);
-			break;
-		}
-		case KEY_F2:
-			this->AutoZoom();
-			break;
+    case KEY_SUB:
+    {
+        float per = 1.05;
+        cam.Zoom(per);
+        break;
+    }
+    case KEY_F2:
+        this->AutoZoom();
+        break;
 
-		case KEY_EXIT:
-		{
-			this->nextState = MAINMENU;
-			return false;
-		}
+    case KEY_EXIT:
+    {
+        this->nextState = MAINMENU;
+        return false;
+    }
 
-		default:
-			cameraMoved = false;
-			break;
-		}
+    default:
+        cameraMoved = false;
+        break;
+    }
 
-		if (cameraMoved)
-		{
-			projectionDirty = true;
-		}
-	}
-	return true;
-#endif
+    if (cameraMoved)
+    {
+        projectionDirty = true;
+    }
+}
+return true;
+// #endif
 }
 
 bool Grapher::Proccess()
