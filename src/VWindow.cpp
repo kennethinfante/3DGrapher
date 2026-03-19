@@ -308,14 +308,14 @@ VWindow::VWindow(Renderer* gRenderer) : GameStatus(gRenderer, VWINDOW)
 	grapherSettings.xMin = -3.0;
 	grapherSettings.xMax = 3.0;
 #ifdef FXCG50
-	grapherSettings.xGridRes = 20;
+	grapherSettings.xGridRes = 15;
 #else
 	grapherSettings.xGridRes = 10;
 #endif
 	grapherSettings.yMin = -3.0;
 	grapherSettings.yMax = 3.0;
 #ifdef FXCG50
-	grapherSettings.yGridRes = 20;
+	grapherSettings.yGridRes = 15;
 #else
 	grapherSettings.yGridRes = 10;
 #endif
@@ -337,7 +337,11 @@ VWindow::VWindow(Renderer* gRenderer) : GameStatus(gRenderer, VWINDOW)
 	grapherSettings.zCameraPos = 0.0;
 
 	grapherSettings.useTriangleMesh = true;
+#ifdef FXCG50
+	grapherSettings.SolidMesh = true;
+#else
 	grapherSettings.SolidMesh = false;
+#endif
 	grapherSettings.DisplayAxes = true;
 
 	curserPos = 0;
