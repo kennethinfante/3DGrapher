@@ -110,11 +110,13 @@ bool Grapher::Reset()
 
 	cam.Reset(biggerRange, biggerRange);
 
+	// Zoom out so the graph fits comfortably on screen
 #ifdef FXCG50
-	// Zoom out a bit so the graph fits comfortably on the larger screen
 	float zoomOut = 1.7;
-	cam.Zoom(zoomOut);
+#else
+	float zoomOut = 1.5;
 #endif
+	cam.Zoom(zoomOut);
 
 	float yaw = this->ViewWindow->GetSettings().yawAngle;
 	float pitch = this->ViewWindow->GetSettings().pitchAngle;

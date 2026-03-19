@@ -106,3 +106,33 @@ Mat4 mat4_inverse(const Mat4& m)
 
 	return r;
 }
+
+void screen_to_world_xy(const Mat4& inv, float &rightX, float &rightY, float &upX, float &upY)
+{
+	// Screen projection of world X-axis unit vector
+	float ax = inv(0, 0);
+	float ay = inv(1, 0);
+
+	// Screen projection of world Y-axis unit vector (negated Y for screen coords)
+	float bx = -inv(0, 1);
+	float by = -inv(1, 1);
+
+	// Invert the 2x2 matrix [ax bx; ay by] to get world from screen
+	float det = ax * by - bx * ay;
+	if (det == 0.0f) det = 0.001f;
+
+	// Screen-right (1, 0) in world XY:
+	rightX =  by / det;
+	rightY = -bx / det;
+
+	// Screen-up (0, -1) in world XY (screen Y is flipped):
+	upX = -(-ay / det);
+	upY = -(ax / det);
+
+	// Normalize so movement is consistent regardless of zoom/scale
+	float rLen = sqrtf(rightX * rightX + rightY * rightY);
+	if (rLen > 0.0001f) { rightX /= rLen; rightY /= rLen; }
+
+	float uLen = sqrtf(upX * upX + upY * upY);
+	if (uLen > 0.0001f) { upX /= uLen; upY /= uLen; }
+}

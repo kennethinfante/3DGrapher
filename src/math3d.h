@@ -62,4 +62,9 @@ Mat4 mat4_inverse(const Mat4& m);
 inline Mat4 operator*(const Mat4& a, const Mat4& b) { return mat4_mul(a, b); }
 inline Vec4 operator*(const Mat4& m, const Vec4& v) { return mat4_mul_vec4(m, v); }
 
+// Screen-to-world direction mapping for trace mode
+// Given an inverse view matrix, compute normalized world XY directions
+// for screen-right and screen-up movements
+void screen_to_world_xy(const Mat4& inv, float &rightX, float &rightY, float &upX, float &upY);
+
 #endif // MATH3D_H

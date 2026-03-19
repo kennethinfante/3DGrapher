@@ -449,4 +449,12 @@ Those are overloads — same function name but different parameter types:
 
 C++ picks the right one automatically based on the argument type. So PrintSetting(grapherSettings.xMin, "Xmin") calls the float version, PrintSetting(grapherSettings.xGridRes, "XRes") calls the int version, etc.
 
-The annoying part is that the layout constants (rowH, labelX, valueX, MAXNUMOFSETTINGS) are duplicated across all three. I could extract those into a helper, but it would be extra abstraction for minimal benefit. Want me to clean that up or leave it?
+The annoying part is that the layout constants (rowH, labelX, valueX, MAXNUMOFSETTINGS) are duplicated across all three. I could extract those into a helper, but it would be extra abstraction for minimal benefit
+
+## Screen to Word Test
+All 285 tests pass, including the 4 new screen_to_world_xy tests:
+
+* identity — verifies correct axis mapping with no rotation
+* normalized — output vectors are unit length even with scaled matrix
+* rotated — stays normalized after 90-degree rotation
+* perpendicular — right and up directions are always 90 degrees apart

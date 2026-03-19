@@ -157,6 +157,64 @@ TEST(mat4_operator_mul)
     ASSERT_FLOAT_EQ(r.z, 3.0f, EPS);
 }
 
+// --- screen_to_world_xy tests ---
+
+TEST(screen_to_world_identity)
+{
+    // Identity inverse = no rotation. Screen-right should map to world +X
+    Mat4 inv = mat4_identity();
+    float rx, ry, ux, uy;
+    screen_to_world_xy(inv, rx, ry, ux, uy);
+    // right direction should be along world X
+    ASSERT(fabsf(rx) > 0.5f);  // significant X component
+    // up direction should be along world Y
+    ASSERT(fabsf(uy) > 0.5f);  // significant Y component
+}
+
+TEST(screen_to_world_normalized)
+{
+    // Output vectors should always be unit length
+    Mat4 m = mat4_identity();
+    // Apply some arbitrary scale to the matrix
+    m(0,0) = 5.0f;
+    m(1,1) = 3.0f;
+    float rx, ry, ux, uy;
+    screen_to_world_xy(m, rx, ry, ux, uy);
+    float rLen = sqrtf(rx*rx + ry*ry);
+    float uLen = sqrtf(ux*ux + uy*uy);
+    ASSERT_FLOAT_EQ(rLen, 1.0f, 0.01f);
+    ASSERT_FLOAT_EQ(uLen, 1.0f, 0.01f);
+}
+
+TEST(screen_to_world_rotated)
+{
+    // Build a 90-degree Z rotation inverse matrix
+    // After 90-deg Z rotation, world X maps to screen Y, world Y maps to screen -X
+    Mat4 inv = mat4_identity();
+    float angle = PI / 2.0f;
+    inv(0,0) = cosf(angle);  inv(0,1) = sinf(angle);
+    inv(1,0) = -sinf(angle); inv(1,1) = cosf(angle);
+    float rx, ry, ux, uy;
+    screen_to_world_xy(inv, rx, ry, ux, uy);
+    float rLen = sqrtf(rx*rx + ry*ry);
+    float uLen = sqrtf(ux*ux + uy*uy);
+    ASSERT_FLOAT_EQ(rLen, 1.0f, 0.01f);
+    ASSERT_FLOAT_EQ(uLen, 1.0f, 0.01f);
+}
+
+TEST(screen_to_world_perpendicular)
+{
+    // Right and up directions should be perpendicular (dot product = 0)
+    Mat4 inv = mat4_identity();
+    float angle = PI / 4.0f; // 45 degrees
+    inv(0,0) = cosf(angle);  inv(0,1) = sinf(angle);
+    inv(1,0) = -sinf(angle); inv(1,1) = cosf(angle);
+    float rx, ry, ux, uy;
+    screen_to_world_xy(inv, rx, ry, ux, uy);
+    float dot = rx * ux + ry * uy;
+    ASSERT_FLOAT_EQ(dot, 0.0f, 0.01f);
+}
+
 void run_math3d_tests()
 {
     RUN_TEST(vec4_default_constructor);
@@ -174,4 +232,8 @@ void run_math3d_tests()
     RUN_TEST(mat4_inverse_roundtrip);
     RUN_TEST(mat4_inverse_singular);
     RUN_TEST(mat4_operator_mul);
+    RUN_TEST(screen_to_world_identity);
+    RUN_TEST(screen_to_world_normalized);
+    RUN_TEST(screen_to_world_rotated);
+    RUN_TEST(screen_to_world_perpendicular);
 }
