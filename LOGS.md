@@ -407,4 +407,35 @@ These follow the right-hand rule — if you point your right thumb along the pos
 
 So no, **positive rotation is counterclockwise (right-hand rule), not clockwise**. When you set yawAngle = 135, that's 135 degrees counterclockwise from the X axis when viewed from above.
 
-Does that match what you're seeing on the calculator?
+## CG50
+
+```
+it works, however, UI improvements
+* Make the font a bit bigger, maybe like 15% bigger
+* In the equations list, add vertical spacer between Z1, Z2...Z6
+* In the equations list, add an indicator on the right side of Z1, Z2..Z6 on the color of the resulting graph
+```
+
+gint doesn't include a larger built-in font — the default font is fixed size. For CG50, the simplest approach is to use gint's dtext_opt() with a scaled font, or more practically, just increase the spacing between elements since we can't easily change font size without a custom font asset.
+
+However, I can improve the layout significantly by increasing line height and adding color indicators. Let me update the Menu for CG50:
+
+Both build. Here's what changed for CG50:
+
+* Taller rows — each Z1-Z6 row is 28px tall (vs 8px on fx), giving clear vertical spacing between entries
+* Color indicator — a small colored rectangle on the right side of each row showing the graph color (blue for Z1, red for Z2, etc.)
+* Wider equation area — equation text starts at x=40 to give more room for the label
+
+Regarding the font size — gint's default font is a fixed bitmap font and can't be scaled by percentage. To get a larger font on CG50, you'd need to either:
+
+Create a custom font asset using fxconv (the proper way)
+Or use gint's dtext_opt() with a custom font file
+Want me to look into adding a custom larger font for CG50, or is the spacing improvement enough for now?
+
+```
+the spacing are enough for now. However I notice something, the cursor is not appearing at the end of equation. When I press the KEY_POWER, it seems to shift 1 char to the left
+```
+
+The CG50 default font is a proportional 8x9 font — not fixed-width! That's why the cursor drifts. Each character has a different width, so curserPos * fontWidth doesn't work.
+
+The simplest fix: use dsize() to measure the actual pixel width of the displayed text up to the cursor position.

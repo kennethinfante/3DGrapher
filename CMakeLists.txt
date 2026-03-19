@@ -47,6 +47,6 @@ if("${FXSDK_PLATFORM_LONG}" STREQUAL fx9860G)
   generate_g1a(TARGET 3DGrapherKen OUTPUT "3DGraph.g1a"
     NAME "3DGraph" ICON assets-fx/icon.png)
 elseif("${FXSDK_PLATFORM_LONG}" STREQUAL fxCG50)
-  generate_g3a(TARGET 3DGrapherKen OUTPUT "3DGraph.g3a"
-    NAME "3DGraph" ICONS assets-cg/icon-uns.png assets-cg/icon-sel.png)
+  generate_g3a(TARGET 3DGrapherKen OUTPUT "3DGraphKen.g3a"
+    NAME "3DGraphKen" ICONS assets-cg/icon-uns.png assets-cg/icon-sel.png)
 endif()

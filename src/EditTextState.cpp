@@ -322,7 +322,24 @@ void EditTextState::Display()
 
 	gRenderer->PrintTextXY(topLeft.x, topLeft.y, displayedText, 0);
 
+#ifdef FXCG50
+	// CG50 uses a proportional font — measure actual text width for cursor
+	int curserX;
+	if (curserDisplayPos > 0 && displayedText.GetLen() > 0)
+	{
+		// Get the substring up to the cursor position
+		uString beforeCursor = displayedText.Split(0, curserDisplayPos);
+		int tw, th;
+		dsize((const char *)beforeCursor.GetText(), NULL, &tw, &th);
+		curserX = topLeft.x + tw;
+	}
+	else
+	{
+		curserX = topLeft.x;
+	}
+#else
 	int curserX = topLeft.x + curserDisplayPos * gRenderer->fontWidth;
+#endif
 	gRenderer->DrawBox(curserX, topLeft.y, curserX + 1, botRight.y, 0);
 
 	if (buttonState == MAIN_BUT)

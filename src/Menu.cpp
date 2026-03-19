@@ -1,23 +1,56 @@
 #include "Menu.h"
 
+#ifdef FXCG50
+#include <gint/display.h>
+// Colors for each function (Z1-Z6) — must match Grapher.cpp
+static const int menuFuncColors[6] = {
+	C_BLUE,
+	C_RED,
+	C_GREEN,
+	C_RGB(255, 165, 0),
+	C_RGB(128, 0, 128),
+	C_RGB(0, 128, 128)
+};
+#endif
+
 void Menu::PrintTitle()
 {
 	uString title = "Graph Func   :";
-	gRenderer->PrintTextXY(0,0, title,0);
+	gRenderer->PrintTextXY(0, 0, title, 0);
 
+#ifdef FXCG50
 	uString rangeVar = "Z=";
-	gRenderer->PrintTextXY(85,0, rangeVar,0);
+	gRenderer->PrintTextXY(200, 0, rangeVar, 0);
+#else
+	uString rangeVar = "Z=";
+	gRenderer->PrintTextXY(85, 0, rangeVar, 0);
+#endif
 }
 
 void Menu::PrintFunctions(bool drawSelector)
 {
+#ifdef FXCG50
+	int lineHeight = 28;   // taller rows with spacing
+	int startY = 20;       // below title
+	int textOffsetY = 6;   // center text vertically in row
+	int eqOffsetX = 40;    // equation text X offset
+	int colorIndicatorX = gRenderer->SCREEN_WIDTH - 20; // right side color block
+#else
+	int lineHeight = 8;
+	int startY = 8;
+	int textOffsetY = 0;
+	int eqOffsetX = 18;
+#endif
+
 	for(int i = 0; i < 6; i++)
 	{
+		int rowY = startY + i * lineHeight;
+
 		if (drawSelector == true)
 		{
 			if (i == this->funcSelector)
 			{
-				gRenderer->DrawBox(0, (i + 1) * 8, 127, (i + 1) * 8 + 8, 0);
+				gRenderer->DrawBox(0, rowY, gRenderer->SCREEN_WIDTH - 1, rowY + lineHeight, 0);
 			}
 		}
 
@@ -45,23 +78,23 @@ void Menu::PrintFunctions(bool drawSelector)
 			}
 		}
 
-		if (drawSelector == true)
-		{
-			gRenderer->PrintTextXY(0, (i + 1) * 8, ID, i == this->funcSelector);
-		}
-		else
-		{
-			gRenderer->PrintTextXY(0, (i + 1) * 8, ID, 0);
-		}
+		int textY = rowY + textOffsetY;
 
 		if (drawSelector == true)
 		{
-			gRenderer->PrintTextXY(18, (i + 1) * 8, func[i].GetEquation(), i == this->funcSelector);
+			gRenderer->PrintTextXY(0, textY, ID, i == this->funcSelector);
+			gRenderer->PrintTextXY(eqOffsetX, textY, func[i].GetEquation(), i == this->funcSelector);
 		}
 		else
 		{
-			gRenderer->PrintTextXY(18, (i + 1) * 8, func[i].GetEquation(), 0);
+			gRenderer->PrintTextXY(0, textY, ID, 0);
+			gRenderer->PrintTextXY(eqOffsetX, textY, func[i].GetEquation(), 0);
 		}
+
+#ifdef FXCG50
+		// Draw color indicator block on the right
+		drect(colorIndicatorX, rowY + 4, colorIndicatorX + 12, rowY + lineHeight - 4, menuFuncColors[i]);
+#endif
 	}
 }
 
@@ -78,13 +111,23 @@ uString Menu::TextInput(key_event_t *ev)
 	int funcNum = this->GetFuncNum();
 	uString text = this->CurrentString();
 
+#ifdef FXCG50
+	int lineHeight = 28;
+	int startY = 20;
+	int eqOffsetX = 40;
+#else
+	int lineHeight = 8;
+	int startY = 8;
+	int eqOffsetX = 18;
+#endif
+
 	Point TL;
-	TL.x = 18;
-	TL.y = (funcNum + 1) * 8;
+	TL.x = eqOffsetX;
+	TL.y = startY + funcNum * lineHeight;
 
 	Point BR;
-	BR.x = 127;
-	BR.y = TL.y + 8;
+	BR.x = gRenderer->SCREEN_WIDTH - 1;
+	BR.y = TL.y + lineHeight;
 
 	EditTextState EditText(this->gRenderer);
 	EditText.LoadTextAndPos(text, TL, BR);
