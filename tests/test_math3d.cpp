@@ -157,6 +157,83 @@ TEST(mat4_operator_mul)
     ASSERT_FLOAT_EQ(r.z, 3.0f, EPS);
 }
 
+// --- rotation matrix tests ---
+
+TEST(rotation_x_90)
+{
+    // 90-degree rotation around X: Y -> Z, Z -> -Y
+    Mat4 rot = mat4_identity();
+    float a = PI / 2.0f;
+    rot(1,1) = cosf(a);  rot(1,2) = -sinf(a);
+    rot(2,1) = sinf(a);  rot(2,2) = cosf(a);
+
+    Vec4 v(0, 1, 0);  // point along Y
+    Vec4 r = rot * v;
+    ASSERT_FLOAT_EQ(r.x, 0.0f, EPS);
+    ASSERT_FLOAT_EQ(r.y, 0.0f, EPS);
+    ASSERT_FLOAT_EQ(r.z, 1.0f, EPS);  // should now be along Z
+}
+
+TEST(rotation_z_90)
+{
+    // 90-degree rotation around Z: X -> Y, Y -> -X
+    Mat4 rot = mat4_identity();
+    float a = PI / 2.0f;
+    rot(0,0) = cosf(a);  rot(0,1) = -sinf(a);
+    rot(1,0) = sinf(a);  rot(1,1) = cosf(a);
+
+    Vec4 v(1, 0, 0);  // point along X
+    Vec4 r = rot * v;
+    ASSERT_FLOAT_EQ(r.x, 0.0f, EPS);
+    ASSERT_FLOAT_EQ(r.y, 1.0f, EPS);  // should now be along Y
+    ASSERT_FLOAT_EQ(r.z, 0.0f, EPS);
+}
+
+TEST(rotation_y_180)
+{
+    // 180-degree rotation around Y: X -> -X, Z -> -Z
+    Mat4 rot = mat4_identity();
+    float a = PI;
+    rot(0,0) = cosf(a);  rot(0,2) = sinf(a);
+    rot(2,0) = -sinf(a); rot(2,2) = cosf(a);
+
+    Vec4 v(1, 0, 1);
+    Vec4 r = rot * v;
+    ASSERT_FLOAT_EQ(r.x, -1.0f, EPS);
+    ASSERT_FLOAT_EQ(r.y, 0.0f, EPS);
+    ASSERT_FLOAT_EQ(r.z, -1.0f, EPS);
+}
+
+TEST(rotation_preserves_length)
+{
+    // Any rotation should preserve vector length
+    Mat4 rot = mat4_identity();
+    float a = PI / 3.0f; // 60 degrees around Z
+    rot(0,0) = cosf(a);  rot(0,1) = -sinf(a);
+    rot(1,0) = sinf(a);  rot(1,1) = cosf(a);
+
+    Vec4 v(3.0f, 4.0f, 0.0f);
+    float lenBefore = sqrtf(v.x*v.x + v.y*v.y + v.z*v.z);
+    Vec4 r = rot * v;
+    float lenAfter = sqrtf(r.x*r.x + r.y*r.y + r.z*r.z);
+    ASSERT_FLOAT_EQ(lenBefore, lenAfter, EPS);
+}
+
+TEST(rotation_combined)
+{
+    // Two 90-degree rotations around Z should equal one 180-degree rotation
+    Mat4 rot90 = mat4_identity();
+    float a = PI / 2.0f;
+    rot90(0,0) = cosf(a);  rot90(0,1) = -sinf(a);
+    rot90(1,0) = sinf(a);  rot90(1,1) = cosf(a);
+
+    Mat4 rot180 = rot90 * rot90;
+    Vec4 v(1, 0, 0);
+    Vec4 r = rot180 * v;
+    ASSERT_FLOAT_EQ(r.x, -1.0f, EPS);
+    ASSERT_FLOAT_EQ(r.y, 0.0f, EPS);
+}
+
 // --- screen_to_world_xy tests ---
 
 TEST(screen_to_world_identity)
@@ -232,6 +309,11 @@ void run_math3d_tests()
     RUN_TEST(mat4_inverse_roundtrip);
     RUN_TEST(mat4_inverse_singular);
     RUN_TEST(mat4_operator_mul);
+    RUN_TEST(rotation_x_90);
+    RUN_TEST(rotation_z_90);
+    RUN_TEST(rotation_y_180);
+    RUN_TEST(rotation_preserves_length);
+    RUN_TEST(rotation_combined);
     RUN_TEST(screen_to_world_identity);
     RUN_TEST(screen_to_world_normalized);
     RUN_TEST(screen_to_world_rotated);

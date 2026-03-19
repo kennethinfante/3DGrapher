@@ -13,7 +13,7 @@ test: $(TARGET)
 
 $(TARGET): $(BUILD)/math3d.o $(BUILD)/EVALD.o \
            $(BUILD)/test_main.o $(BUILD)/test_math3d.o $(BUILD)/test_evald.o \
-           $(BUILD)/test_clip.o
+           $(BUILD)/test_clip.o $(BUILD)/test_ftoa.o
 	$(CXX) -o $@ $^ -lm
 
 $(BUILD)/math3d.o: src/math3d.cpp | $(BUILD)

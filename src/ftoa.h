@@ -1,8 +1,10 @@
 #ifndef FTOA_H
 #define FTOA_H
 
-// Simple float to string conversion.
-// gint's sprintf doesn't support %f on SH4, so we do it manually.
+// ftoa - Float To ASCII conversion.
+// gint's sprintf doesn't support %f on SH4 (causes TLB miss crash),
+// so we convert floats to strings manually.
+// Output format: [-]digits.digit (1 decimal place, e.g. "3.1", "-0.5")
 static inline void ftoa(char *buf, float val)
 {
 	char *p = buf;
