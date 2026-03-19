@@ -220,24 +220,24 @@ bool Grapher::Input()
 		switch (ev.key)
 		{
 		case KEY_RIGHT:
-			cam.RotateGlobal(0, 0, -5);
+			cam.RotateGlobal(0, 0, 5);
 			break;
 		case KEY_LEFT:
-			cam.RotateGlobal(0, 0, 5);
+			cam.RotateGlobal(0, 0, -5);
 			break;
 
 		case KEY_UP:
 		{
 			float zAng = cam.GetRotHist()(2);
 			zAng = zAng * (3.14159265 / 180.0);
-			cam.RotateGlobal(5 * cos(zAng), 5 * sin(zAng), 0);
+			cam.RotateGlobal(-5 * cos(zAng), -5 * sin(zAng), 0);
 			break;
 		}
 		case KEY_DOWN:
 		{
 			float zAng = cam.GetRotHist()(2);
 			zAng = zAng * (3.14159265 / 180.0);
-			cam.RotateGlobal(-5 * cos(zAng), -5 * sin(zAng), 0);
+			cam.RotateGlobal(5 * cos(zAng), 5 * sin(zAng), 0);
 			break;
 		}
 

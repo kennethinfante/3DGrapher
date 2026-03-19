@@ -149,22 +149,31 @@ bool GrapherOverlay::Input(key_event_t *ev, Function * functions[])
 	{
 		float xRange = func->GetUpperBoundary().x - func->GetLowerBoundary().x;
 		float yRange = func->GetUpperBoundary().y - func->GetLowerBoundary().y;
+		float step = (xRange + yRange) / 100.0f;
+
+		// Get screen-to-world mapping so arrows move in screen directions
+		float rightX, rightY, upX, upY;
+		cam->GetScreenToWorldXY(rightX, rightY, upX, upY);
 
 		switch (ev->key)
 		{
 		case KEY_RIGHT:
-			TraceLoc.x += xRange / 50.0f;
+			TraceLoc.x += rightX * step;
+			TraceLoc.y += rightY * step;
 			break;
 
 		case KEY_LEFT:
-			TraceLoc.x -= xRange / 50.0f;
+			TraceLoc.x -= rightX * step;
+			TraceLoc.y -= rightY * step;
 			break;
 
 		case KEY_UP:
-			TraceLoc.y += yRange / 50.0f;
+			TraceLoc.x += upX * step;
+			TraceLoc.y += upY * step;
 			break;
 		case KEY_DOWN:
-			TraceLoc.y -= yRange / 50.0f;
+			TraceLoc.x -= upX * step;
+			TraceLoc.y -= upY * step;
 			break;
 		case KEY_EXIT:
 			UIMode = NONE;

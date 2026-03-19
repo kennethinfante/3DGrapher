@@ -42,6 +42,11 @@ public:
 	bool Zoom(float& percentage);
 
 	void DrawAxisGizmo();
+
+	// Get world XY movement for screen-space right/up directions
+	// screenRight: world (dx, dy) when moving right on screen
+	// screenUp: world (dx, dy) when moving up on screen
+	void GetScreenToWorldXY(float &rightX, float &rightY, float &upX, float &upY);
 };
 
 #endif //VIEW_H

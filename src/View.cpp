@@ -191,3 +191,39 @@ void View::DrawAxisGizmo()
 	gRenderer->PrintTextMini(cx + yx + 1, cy + yy - 2, "Y", true);
 	gRenderer->PrintTextMini(cx + zx + 1, cy + zy - 2, "Z", true);
 }
+
+void View::GetScreenToWorldXY(float &rightX, float &rightY, float &upX, float &upY)
+{
+	// The inverse matrix maps world -> screen.
+	// Row 0 of inv: (inv(0,0), inv(0,1), inv(0,2)) = how world X,Y,Z map to screen X
+	// Row 1 of inv: (inv(1,0), inv(1,1), inv(1,2)) = how world X,Y,Z map to screen Y
+	//
+	// We want the reverse: screen directions -> world XY (ignoring Z).
+	// Screen-right = +screen_x. The world X,Y components that produce screen_x
+	// are inv(0,0) for world X and inv(0,1) for world Y (with Y negated for screen flip).
+	// We just need to reverse this mapping for the XY plane.
+	//
+	// Simpler approach: use the gizmo's projected X and Y axis directions on screen,
+	// then invert that 2x2 mapping.
+	Mat4 inv = this->GetInverse();
+
+	// Screen projection of world X-axis unit vector
+	float ax = inv(0, 0);
+	float ay = inv(1, 0);
+
+	// Screen projection of world Y-axis unit vector (negated Y for screen coords)
+	float bx = -inv(0, 1);
+	float by = -inv(1, 1);
+
+	// Invert the 2x2 matrix [ax bx; ay by] to get world from screen
+	float det = ax * by - bx * ay;
+	if (det == 0.0f) det = 0.001f; // avoid division by zero
+
+	// Screen-right (1, 0) in world XY:
+	rightX =  by / det;
+	rightY = -bx / det;
+
+	// Screen-up (0, -1) in world XY (screen Y is flipped):
+	upX = -(-ay / det);
+	upY = -(ax / det);
+}
