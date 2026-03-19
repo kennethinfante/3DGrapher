@@ -458,3 +458,82 @@ All 285 tests pass, including the 4 new screen_to_world_xy tests:
 * normalized — output vectors are unit length even with scaled matrix
 * rotated — stays normalized after 90-degree rotation
 * perpendicular — right and up directions are always 90 degrees apart
+
+## Clarification on Rotation math in the app
+Positive X points right (standard).
+
+Positive Y points up (standard math convention — but View::Reset applies ScaleGlobal(1, -1, 1) which flips Y for screen coordinates).
+
+Positive Z points up (out of the XY plane). This is a Z-up world.
+
+Rotation convention — right-hand rule (counterclockwise when facing the axis):
+
+The rotation matrices use the standard right-hand rotation form:
+
+RotX (Object.cpp:28-34):
+
+
+[1,    0,      0   ]
+[0,  cos θ, -sin θ ]
+[0,  sin θ,  cos θ ]
+Facing the +X axis (looking at the YZ plane): positive angle = counterclockwise (Y toward Z).
+
+RotY (Object.cpp:36-42):
+
+
+[ cos θ, 0, sin θ ]
+[   0,   1,   0   ]
+[-sin θ, 0, cos θ ]
+Facing the +Y axis (looking at the XZ plane): positive angle = counterclockwise (Z toward X).
+
+RotZ (Object.cpp:44-50):
+
+
+[cos θ, -sin θ, 0]
+[sin θ,  cos θ, 0]
+[  0,      0,   1]
+Facing the +Z axis (looking at the XY plane): positive angle = counterclockwise (X toward Y).
+
+All three are the standard right-hand rule rotation matrices. Positive rotation is counterclockwise when looking down the positive axis toward the origin.
+
+## Flipping Z Inverts
+```
+On this statement, "There's nothing stopping UP/DOWN from rotating past the poles (Z pointing straight up or down into screen), which causes the exact bug you described — flipping Z inverts the apparent LEFT/RIGHT direction." I heard that quarternions can solve this. What do you think
+```
+
+Quaternions solve gimbal lock — where two rotation axes align and you lose a degree of freedom. That's a real problem in flight simulators or 3D character animation where you need arbitrary free rotation in all directions.
+
+But that's not really your problem here. Your problem is:
+
+* You only have two degrees of freedom — yaw (spin the turntable) and pitch (tilt up/down). This is a constrained turntable camera, not free rotation.
+* The sign flip happens because you're accumulating Euler rotations and the compounding changes the relationship between world axes and screen axes.
+
+Quaternions would fix gimbal lock if you needed smooth interpolation between arbitrary 3D orientations, but for a turntable camera:
+
+You'd still need to clamp pitch to prevent flipping past the poles (quaternions don't magically decide "stop tilting here")
+You'd still need to define what "right key = counterclockwise" means in screen space
+The implementation is more complex and heavier on a Casio calculator
+The yaw/pitch model is the standard solution for turntable cameras precisely because it embraces the constraint — you only rotate around two axes, so just store two angles and rebuild the matrix. The ±89° pitch clamp is intentional, not a hack — it defines the camera's behavior at the poles.
+
+Quaternions are the right tool when you need unconstrained rotation (e.g., a spaceship). For a graphing calculator's 3D view, yaw/pitch is simpler, cheaper, and solves the problem directly.
+
+```
+so meaning, the sign flipping bug cannot really be solved here without addding clamping. Are there other solutions?
+```
+
+There are really only three approaches:
+
+* Clamp — don't let pitch reach ±90°. Prevents the problem entirely. This is what most 3D graphing software does (MATLAB, GeoGebra, Casio's own ClassPad).
+
+* Detect and compensate — check if Z is flipped and reverse the left/right sign. This is actually what the code we just reverted tried to do:
+
+```
+float zDir = cam.GetInverse()(1,2) < 0 ? 1.0f : -1.0f;
+cam.RotateGlobal(0, 0, 5 * zDir);
+```
+
+This can work, but it was fighting against the compound rotation system. In a clean yaw/pitch model it'd be more reliable — you'd just check if (pitch > 90) flip yaw sign. But it creates a weird UX: right key spins one way, you tilt past the pole, and suddenly right key spins the other way in world space. Visually consistent on screen, but conceptually confusing.
+
+* Wrap through the pole — when pitch crosses 90°, add 180° to yaw and mirror pitch back (e.g., pitch 95° becomes pitch 85° with yaw += 180°). The camera effectively "goes over the top" seamlessly. More complex to implement and can feel disorienting.
+
+The reason most apps choose clamping is that options 2 and 3 both allow the user to reach an orientation where the graph is viewed from below — which is rarely useful on a graphing calculator and can be confusing. Clamping is the simplest and gives the best UX for this use case.
