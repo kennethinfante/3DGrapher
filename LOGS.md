@@ -352,9 +352,10 @@ Usability:
 Rendering:
     Proper line clippingscreen bounds before drawing would fix this
 
-Not worth it:
-    Z-sorting
-    Multiple function colors - dithering patterns
+For CG50:
+    Z-sorting — sort faces back-to-front by depth so solid mesh rendering looks correct from all angles
+    Multiple function colors
+    Higher grid resolution
     Faster rotation
     Adaptive grid resolution
 

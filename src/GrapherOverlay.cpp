@@ -1,16 +1,22 @@
 #include "GrapherOverlay.h"
+#include "ftoa.h"
 
 void GrapherOverlay::DrawCoor()
 {
 	char s[20];
-	sprintf((char *)s, "x=%.1f", this->TraceLoc.x);
-	gRenderer->PrintTextMini(30 * 0, 0, s, 0);
+	char num[16];
 
-	sprintf((char *)s, "y=%.1f", this->TraceLoc.y);
-	gRenderer->PrintTextMini(40 * 1, 0, s, 0);
+	ftoa(num, TraceLoc.x);
+	sprintf(s, "x=%s", num);
+	gRenderer->PrintTextMini(0, 0, s, 0);
 
-	sprintf((char *)s, "z=%.1f", this->TraceLoc.z);
-	gRenderer->PrintTextMini(40 * 2, 0, s, 0);
+	ftoa(num, TraceLoc.y);
+	sprintf(s, "y=%s", num);
+	gRenderer->PrintTextMini(40, 0, s, 0);
+
+	ftoa(num, TraceLoc.z);
+	sprintf(s, "z=%s", num);
+	gRenderer->PrintTextMini(80, 0, s, 0);
 }
 
 void GrapherOverlay::DrawCurser(int x, int y)

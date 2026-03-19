@@ -53,6 +53,8 @@ public:
 	bool Proccess();
 
 	void Display();
+
+	bool IsTraceActive() const { return UIMode == TRACER; }
 };
 
 #endif

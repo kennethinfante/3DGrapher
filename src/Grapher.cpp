@@ -374,7 +374,8 @@ void Grapher::Display()
 
 	cam.DrawAxisGizmo();
 
-	// Show active equations at top-left
+	// Show active equations at top-left (hide when trace is active to avoid overlap)
+	if (!UIOverlay.IsTraceActive())
 	{
 		int ey = 0;
 		for (int i = 0; i < 6; i++)
@@ -385,7 +386,7 @@ void Grapher::Display()
 				const char *eq = (const char *)func[i]->GetEquation().GetText();
 				sprintf(label, "Z%d=", i + 1);
 				gRenderer->PrintTextMini(0, ey, label, 0);
-				gRenderer->PrintTextMini(15, ey, eq, 0);
+				gRenderer->PrintTextMini(12, ey, eq, 0);
 				ey += 7;
 			}
 		}

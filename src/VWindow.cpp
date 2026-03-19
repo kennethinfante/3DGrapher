@@ -1,4 +1,5 @@
 #include "VWindow.h"
+#include "ftoa.h"
 
 bool VWindow::PrintSetting(int value, const uString& title)
 {
@@ -20,7 +21,7 @@ bool VWindow::PrintSetting(float value, const uString& title)
 {
 	char s[20];
 	gRenderer->PrintTextXY(0, (this->counter + 1) * 8, title, this->curserPos == this->counter + this->FirstSettingsNum);
-	sprintf(s, "%f", value);
+	ftoa(s, value);
 	gRenderer->PrintTextXY(35, (this->counter + 1) * 8, s, this->curserPos == this->counter + this->FirstSettingsNum);
 	this->counter++;
 
@@ -318,8 +319,10 @@ VWindow::VWindow(Renderer* gRenderer) : GameStatus(gRenderer, VWINDOW)
 	grapherSettings.yScaling = 1.0;
 	grapherSettings.zScaling = 1.0;
 
-	grapherSettings.yawAngle = 45.0;
-	grapherSettings.pitchAngle = 35.0;  // ~arctan(1/sqrt(2)) for isometric view
+	// grapherSettings.yawAngle = 45.0;
+	// grapherSettings.pitchAngle = 35.0;  // ~arctan(1/sqrt(2)) for isometric view
+	grapherSettings.yawAngle = 0.0;
+	grapherSettings.pitchAngle = 45.0;
 
 	grapherSettings.xCameraPos = 0.0;
 	grapherSettings.yCameraPos = 0.0;
@@ -433,20 +436,20 @@ uString VWindow::GetCurrentDataString()
 	char s[20];
 	switch (this->curserPos)
 	{
-	case 0:  sprintf(s, "%f", grapherSettings.xMin); return s;
-	case 1:  sprintf(s, "%f", grapherSettings.xMax); return s;
-	case 2:  sprintf(s, "%f", grapherSettings.yMin); return s;
-	case 3:  sprintf(s, "%f", grapherSettings.yMax); return s;
+	case 0:  ftoa(s, grapherSettings.xMin); return s;
+	case 1:  ftoa(s, grapherSettings.xMax); return s;
+	case 2:  ftoa(s, grapherSettings.yMin); return s;
+	case 3:  ftoa(s, grapherSettings.yMax); return s;
 	case 4:  sprintf(s, "%d", grapherSettings.xGridRes); return s;
 	case 5:  sprintf(s, "%d", grapherSettings.yGridRes); return s;
-	case 6:  sprintf(s, "%f", grapherSettings.xScaling); return s;
-	case 7:  sprintf(s, "%f", grapherSettings.yScaling); return s;
-	case 8:  sprintf(s, "%f", grapherSettings.zScaling); return s;
-	case 9:  sprintf(s, "%f", grapherSettings.yawAngle); return s;
-	case 10: sprintf(s, "%f", grapherSettings.pitchAngle); return s;
-	case 11: sprintf(s, "%f", grapherSettings.xCameraPos); return s;
-	case 12: sprintf(s, "%f", grapherSettings.yCameraPos); return s;
-	case 13: sprintf(s, "%f", grapherSettings.zCameraPos); return s;
+	case 6:  ftoa(s, grapherSettings.xScaling); return s;
+	case 7:  ftoa(s, grapherSettings.yScaling); return s;
+	case 8:  ftoa(s, grapherSettings.zScaling); return s;
+	case 9:  ftoa(s, grapherSettings.yawAngle); return s;
+	case 10: ftoa(s, grapherSettings.pitchAngle); return s;
+	case 11: ftoa(s, grapherSettings.xCameraPos); return s;
+	case 12: ftoa(s, grapherSettings.yCameraPos); return s;
+	case 13: ftoa(s, grapherSettings.zCameraPos); return s;
 	case 14: sprintf(s, "%d", grapherSettings.useTriangleMesh); return s;
 	case 15: sprintf(s, "%d", grapherSettings.SolidMesh); return s;
 	case 16: sprintf(s, "%d", grapherSettings.DisplayAxes); return s;
