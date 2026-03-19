@@ -368,3 +368,43 @@ The new Cohen-Sutherland algorithm iteratively clips against all 4 edges until b
 Try this build. The gizmo should now show all 3 axes clearly with roughly equal spacing — the standard isometric view from (1,1,1) direction. The pitch is now 35° (mathematically correct isometric angle) instead of 45° (which was too steep, looking more downward than isometric).
 
 If it still doesn't look right, can you take a photo of the gizmo? That'll help me debug the exact projection.
+
+## Axis, Pitch, Yaw
+
+Mnemonic
+* When you **yaw**n - you go horizontal (sleep)
+* Pitch - high pitch, low pitch (up and down)
+
+In the app's code (cam.RotateGlobal(pitch, 0, yaw)), which calls Object::RotateGlobal(angdX, angdY, angdZ):
+
+*pitch → angdX = rotation around X axis
+* yaw → angdZ = rotation around Z axis
+
+In practice, after the initial -90 degree X-rotation in Reset(), the axes get remapped, so the effective behavior is:
+
+* yaw rotates the view horizontally (like spinning a turntable) — correct
+* pitch tilts the view up/down from the horizontal — correct behavior, just implemented as X-rotation
+
+So the end result feels right, even though the axis mapping doesn't literally match the image. The naming is more of an aviation convention (yaw=heading, pitch=elevation) than a strict axis mapping.
+
+```
+ok, another confirmation, Y is pointing to the screen, and if you say rotation, it is clockwise, correct?
+```
+
+Looking at the code:
+
+Y direction — after Reset() does RotateGlobal(-90, 0, 0) then ScaleGlobal(1, -1, 1), the Y axis gets flipped. So in the app's view, Y points away from you (into the screen), not toward you. This matches the standard right-hand coordinate system where X goes right, Y goes into the screen, and Z goes up.
+
+Rotation direction — the RotateGlobal function uses standard rotation matrices:
+
+* rotX: cos/sin pattern
+* rotZ: cos/sin pattern  
+
+These follow the right-hand rule — if you point your right thumb along the positive axis, your fingers curl in the positive rotation direction. So:
+
+* Positive yaw (around Z) = counterclockwise when viewed from above
+* Positive pitch (around X) = counterclockwise when viewed from the right
+
+So no, **positive rotation is counterclockwise (right-hand rule), not clockwise**. When you set yawAngle = 135, that's 135 degrees counterclockwise from the X axis when viewed from above.
+
+Does that match what you're seeing on the calculator?
