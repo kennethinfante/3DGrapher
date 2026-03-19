@@ -12,6 +12,9 @@
 extern "C"
 {
 	#include <gint/keyboard.h>
+#ifdef FXCG50
+	#include <gint/drivers/keydev.h>
+#endif
 	#include <math.h>
 }
 

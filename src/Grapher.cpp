@@ -110,6 +110,12 @@ bool Grapher::Reset()
 
 	cam.Reset(biggerRange, biggerRange);
 
+#ifdef FXCG50
+	// Zoom out a bit so the graph fits comfortably on the larger screen
+	float zoomOut = 1.5;
+	cam.Zoom(zoomOut);
+#endif
+
 	float yaw = this->ViewWindow->GetSettings().yawAngle;
 	float pitch = this->ViewWindow->GetSettings().pitchAngle;
 
@@ -222,8 +228,9 @@ bool Grapher::AutoZoom()
 bool Grapher::Input()
 {
 #ifdef FXCG50
-	// CG50: Same input as fx
-	key_event_t ev = getkey();
+	// CG50: Instant first press, fast repeat when held
+	keydev_set_standard_repeats(keydev_std(), 150000, 50000);  // 150ms initial, 50ms repeat
+	key_event_t ev = getkey_opt(GETKEY_REP_ALL, NULL);
 
 	UIOverlay.Input(&ev, func);
 	if (UIOverlay.InputFromGrapherOverlay())
