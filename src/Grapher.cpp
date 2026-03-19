@@ -1,6 +1,6 @@
 #include "Grapher.h"
 
-Grapher::Grapher(Renderer* origRenderer, VWindow * origViewWindow) : GameStatus(origRenderer, GRAPHER), cam(origRenderer, origViewWindow), UIOverlay(origRenderer, &cam, origViewWindow), projectionDirty(true), firstLoad(true)
+Grapher::Grapher(Renderer* origRenderer, VWindow * origViewWindow) : GameStatus(origRenderer, GRAPHER), cam(origRenderer, origViewWindow), UIOverlay(origRenderer, &cam, origViewWindow), projectionDirty(true)
 {
 	this->ViewWindow = origViewWindow;
 }
@@ -66,11 +66,7 @@ bool Grapher::LoadFunctions(Function equation[6])
 		this->func[i] = &equation[i];
 	}
 
-	if (firstLoad)
-	{
-		this->Reset();
-		firstLoad = false;
-	}
+	this->Reset();
 	projectionDirty = true;
 
 	return true;
