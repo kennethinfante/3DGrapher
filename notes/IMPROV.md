@@ -1,5 +1,7 @@
 # Improvements
 
+See the LOGS.md on which ones were actually implemented
+
 ## Usability
 
 * Show the equation on the graph screen — currently you can't see what's being graphed once you're in the 3D view
