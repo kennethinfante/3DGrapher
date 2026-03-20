@@ -472,26 +472,26 @@ The rotation matrices use the standard right-hand rotation form:
 
 RotX (Object.cpp:28-34):
 
-
 [1,    0,      0   ]
 [0,  cos θ, -sin θ ]
 [0,  sin θ,  cos θ ]
+
 Facing the +X axis (looking at the YZ plane): positive angle = counterclockwise (Y toward Z).
 
 RotY (Object.cpp:36-42):
 
-
 [ cos θ, 0, sin θ ]
 [   0,   1,   0   ]
 [-sin θ, 0, cos θ ]
+
 Facing the +Y axis (looking at the XZ plane): positive angle = counterclockwise (Z toward X).
 
 RotZ (Object.cpp:44-50):
 
-
 [cos θ, -sin θ, 0]
 [sin θ,  cos θ, 0]
 [  0,      0,   1]
+
 Facing the +Z axis (looking at the XY plane): positive angle = counterclockwise (X toward Y).
 
 All three are the standard right-hand rule rotation matrices. Positive rotation is counterclockwise when looking down the positive axis toward the origin.
@@ -537,3 +537,78 @@ This can work, but it was fighting against the compound rotation system. In a cl
 * Wrap through the pole — when pitch crosses 90°, add 180° to yaw and mirror pitch back (e.g., pitch 95° becomes pitch 85° with yaw += 180°). The camera effectively "goes over the top" seamlessly. More complex to implement and can feel disorienting.
 
 The reason most apps choose clamping is that options 2 and 3 both allow the user to reach an orientation where the graph is viewed from below — which is rarely useful on a graphing calculator and can be confusing. Clamping is the simplest and gives the best UX for this use case.
+
+## Right Key press flow
+
+Let me trace through the original code exactly.
+
+RIGHT key → cam.RotateGlobal(0, 0, -5)
+
+Step 1: View::RotateGlobal(0, 0, -5) (View.cpp:11)
+
+    * rotHist(2) += -5 — accumulates Z rotation history
+    * Calls Object::RotateGlobal(0, 0, -5)
+    * Sets viewProjDirty = true
+
+Step 2: Object::RotateGlobal(0, 0, -5) (Object.cpp:22)
+
+    * Converts -5° to radians
+    * Builds rotX = identity (angX = 0)
+    * Builds rotY = identity (angY = 0)
+    * Builds rotZ:
+
+    cos(-5°)  -sin(-5°)  0  0
+    sin(-5°)   cos(-5°)  0  0
+    0           0         1  0
+    0           0         0  1
+
+    * TransMat = rotZ * rotY * rotX * TransMat = RotZ(-5°) * TransMat
+
+**What this means geometrically:**
+
+TransMat is the camera-to-world transform. The view matrix (used for rendering) is TransMat⁻¹. After the pre-multiply:
+
+```
+ViewMat' = (RotZ(-5) * TransMat)⁻¹ = TransMat⁻¹ * RotZ(+5) = ViewMat * RotZ(+5)
+```
+
+That RotZ(+5) is post-multiplied on the view matrix — meaning it rotates in screen space, not world space. The world appears to spin +5° around the screen's Z axis (the axis pointing out of the screen at you).
+
+This is the root of the bug: the rotation is always around screen Z. When the graph is tilted past 90° (Z flipped), screen Z points the opposite way relative to the graph, so the rotation appears to reverse direction.
+
+My build_view_matrix approach rotates around world Z instead. That's the difference — and that's why it doesn't match exactly. The two are identical when pitch=0, but diverge at nonzero pitch because screen Z and world Z are no longer aligned.
+
+## Up Key press flow
+UP key → cam.RotateGlobal(5 * cos(zAng), 5 * sin(zAng), 0)
+
+Step 1: Get the current yaw angle
+
+    ```
+    float zAng = cam.GetRotHist()(2);  // accumulated Z rotation in degrees
+    zAng = zAng * (3.14159265 / 180.0); // convert to radians
+    ```
+
+At initial load with default yaw=-135°, after Reset sets rotHist to (0,0,1) then RotateGlobal(-90,0,0) adds -90 to X and RotateGlobal(pitch=0, 0, yaw=-135) adds -135 to Z, so rotHist(2) = 1 + 0 + (-135) = -134. The zAng = -134° in radians.
+
+Step 2: Decompose pitch into X and Y components
+
+    ```
+    cam.RotateGlobal(5 * cos(zAng), 5 * sin(zAng), 0);
+    ```
+
+This splits the 5° tilt into world X and world Y rotations based on the current yaw. The idea: "screen-up" doesn't align with a single world axis after yaw rotation, so you need both X and Y components to tilt in the screen-up direction.
+
+Step 3: Object::RotateGlobal(angX, angY, 0)
+
+    * Builds rotX for 5*cos(zAng) degrees
+    * Builds rotY for 5*sin(zAng) degrees
+    * rotZ = identity (angZ = 0)
+    * TransMat = rotZ * rotY * rotX * TransMat = RotY(5*sin) * RotX(5*cos) * TransMat
+
+**What this means geometrically:**
+
+It's a screen-space tilt, just like RIGHT is a screen-space spin. The cos/sin decomposition rotates around the correct screen-up axis by accounting for how much the yaw has rotated. At yaw=0, it's pure X rotation. At yaw=90, it's pure Y rotation. At yaw=-135, it's a mix.
+
+The problem: This is an approximation. It uses rotHist(2) which is the sum of all Z angle increments — not the true effective yaw of the compound rotation. After many mixed UP/RIGHT presses, rotHist drifts from reality because Euler angle accumulation isn't commutative. The cos/sin decomposition becomes increasingly wrong.
+
+In the build_view_matrix model, UP is just camPitch += 5 and the matrix is rebuilt from scratch — no decomposition needed, no drift, no approximation.
