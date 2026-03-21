@@ -385,6 +385,7 @@ if (!UIOverlay.InputFromGrapherOverlay())
     if (cameraMoved)
     {
         projectionDirty = true;
+        clearevents();
     }
 }
 return true;
