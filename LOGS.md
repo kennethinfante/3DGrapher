@@ -612,3 +612,25 @@ It's a screen-space tilt, just like RIGHT is a screen-space spin. The cos/sin de
 The problem: This is an approximation. It uses rotHist(2) which is the sum of all Z angle increments — not the true effective yaw of the compound rotation. After many mixed UP/RIGHT presses, rotHist drifts from reality because Euler angle accumulation isn't commutative. The cos/sin decomposition becomes increasingly wrong.
 
 In the build_view_matrix model, UP is just camPitch += 5 and the matrix is rebuilt from scratch — no decomposition needed, no drift, no approximation.
+
+## Summary
+RIGHT key → cam.RotateGlobal(0, 0, -5)
+
+Rotates the camera frame by -5° around world Z (the vertical axis). This is like spinning the lazy Susan — always the same direction in the room. The graph appears to spin in the XY plane.
+
+At the default view (Z pointing up on screen), this looks counterclockwise. If you've tilted past 90° (Z pointing down on screen), the same world rotation looks clockwise — your perspective flipped, not the rotation.
+
+UP key → cam.RotateGlobal(5*cos(zAng), 5*sin(zAng), 0)
+
+This is a tilt, but it can't just rotate around a single world axis because "screen-up" doesn't align with world X or world Y after yaw rotation. So it decomposes the 5° tilt into:
+
+* A rotation around world X: 5 * cos(zAng) degrees
+* A rotation around world Y: 5 * sin(zAng) degrees
+
+Where zAng is the accumulated yaw from rotHist(2).
+
+At yaw=0: pure world X rotation (tilt forward/back).
+At yaw=90: pure world Y rotation.
+At yaw=-135 (default): a mix of both.
+
+The combined effect tilts the view in the "screen-up" direction regardless of current yaw. But it's an approximation — rotHist(2) is just the sum of all Z angle increments, not the true effective yaw of the compounded rotation. After many mixed UP/RIGHT presses, this sum drifts from reality and the tilt direction becomes increasingly inaccurate.

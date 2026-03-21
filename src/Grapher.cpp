@@ -302,23 +302,34 @@ if (!UIOverlay.InputFromGrapherOverlay())
     switch (ev.key)
     {
     case KEY_RIGHT:
-        cam.RotateGlobal(0, 0, -5);
+    {
+        // Flip yaw direction when viewing from below the XY plane
+        // (like watching a clock from behind — compensate so RIGHT
+        // always appears counterclockwise on screen)
+        float flip = cam.GetInverse()(1,2) >= 0 ? -1.0f : 1.0f;
+        cam.RotateGlobal(0, 0, -5 * flip);
         break;
+    }
     case KEY_LEFT:
-        cam.RotateGlobal(0, 0, 5);
+    {
+        float flip = cam.GetInverse()(1,2) >= 0 ? -1.0f : 1.0f;
+        cam.RotateGlobal(0, 0, 5 * flip);
         break;
+    }
 
     case KEY_UP:
     {
-        float zAng = cam.GetRotHist()(2);
-        zAng = zAng * (3.14159265 / 180.0);
+        // Extract effective yaw directly from the matrix instead of rotHist
+        // atan2(TransMat(1,0), TransMat(0,0)) gives the true yaw, no drift
+        Mat4& m = cam.GetMat();
+        float zAng = atan2(m(1,0), m(0,0));
         cam.RotateGlobal(5 * cos(zAng), 5 * sin(zAng), 0);
         break;
     }
     case KEY_DOWN:
     {
-        float zAng = cam.GetRotHist()(2);
-        zAng = zAng * (3.14159265 / 180.0);
+        Mat4& m = cam.GetMat();
+        float zAng = atan2(m(1,0), m(0,0));
         cam.RotateGlobal(-5 * cos(zAng), -5 * sin(zAng), 0);
         break;
     }
