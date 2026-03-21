@@ -62,6 +62,16 @@ Mat4 mat4_inverse(const Mat4& m);
 inline Mat4 operator*(const Mat4& a, const Mat4& b) { return mat4_mul(a, b); }
 inline Vec4 operator*(const Mat4& m, const Vec4& v) { return mat4_mul_vec4(m, v); }
 
+// Returns -1 if viewing from below the XY plane (Z points down on screen),
+// +1 if viewing from above (Z points up). Used to flip yaw direction
+// so LEFT/RIGHT stay visually consistent — like watching a clock from behind.
+float yaw_flip(const Mat4& inv);
+
+// Extract the effective yaw angle (radians) from a transformation matrix.
+// Uses atan2 on the first column — always reflects the true orientation,
+// unlike rotHist which drifts from accumulated increments.
+float extract_yaw(const Mat4& m);
+
 // Screen-to-world direction mapping for trace mode
 // Given an inverse view matrix, compute normalized world XY directions
 // for screen-right and screen-up movements

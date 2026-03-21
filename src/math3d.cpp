@@ -107,6 +107,21 @@ Mat4 mat4_inverse(const Mat4& m)
 	return r;
 }
 
+float yaw_flip(const Mat4& inv)
+{
+	// inv(1,2) is the Z axis's projection onto screen Y.
+	// Negative = Z points up on screen (normal viewing from above).
+	// Positive = Z points down (viewing from below — clock from behind).
+	return inv(1,2) >= 0 ? -1.0f : 1.0f;
+}
+
+float extract_yaw(const Mat4& m)
+{
+	// The first column of TransMat encodes the effective yaw:
+	// m(0,0) ~ cos(yaw), m(1,0) ~ sin(yaw)
+	return atan2(m(1,0), m(0,0));
+}
+
 void screen_to_world_xy(const Mat4& inv, float &rightX, float &rightY, float &upX, float &upY)
 {
 	// Screen projection of world X-axis unit vector

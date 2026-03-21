@@ -292,6 +292,78 @@ TEST(screen_to_world_perpendicular)
     ASSERT_FLOAT_EQ(dot, 0.0f, 0.01f);
 }
 
+// --- yaw_flip tests ---
+
+TEST(yaw_flip_z_up)
+{
+    // Z points up on screen: inv(1,2) < 0 → flip = +1 (no flip)
+    Mat4 inv = mat4_identity();
+    inv(1,2) = -1.0f;  // Z projects to negative screen Y = up
+    ASSERT_FLOAT_EQ(yaw_flip(inv), 1.0f, EPS);
+}
+
+TEST(yaw_flip_z_down)
+{
+    // Z points down on screen: inv(1,2) > 0 → flip = -1
+    Mat4 inv = mat4_identity();
+    inv(1,2) = 1.0f;  // Z projects to positive screen Y = down
+    ASSERT_FLOAT_EQ(yaw_flip(inv), -1.0f, EPS);
+}
+
+TEST(yaw_flip_z_exact_zero)
+{
+    // At exactly 90° pitch, inv(1,2) = 0 → treat as flipped
+    Mat4 inv = mat4_identity();
+    inv(1,2) = 0.0f;
+    ASSERT_FLOAT_EQ(yaw_flip(inv), -1.0f, EPS);
+}
+
+TEST(yaw_flip_z_barely_negative)
+{
+    // Just above the threshold — Z still points up
+    Mat4 inv = mat4_identity();
+    inv(1,2) = -0.001f;
+    ASSERT_FLOAT_EQ(yaw_flip(inv), 1.0f, EPS);
+}
+
+// --- extract_yaw tests ---
+
+TEST(extract_yaw_identity)
+{
+    // Identity matrix: yaw = 0
+    Mat4 m = mat4_identity();
+    ASSERT_FLOAT_EQ(extract_yaw(m), 0.0f, EPS);
+}
+
+TEST(extract_yaw_90)
+{
+    // RotZ(90°) matrix: m(0,0) = cos(90) ≈ 0, m(1,0) = sin(90) ≈ 1
+    Mat4 m = mat4_identity();
+    float a = PI / 2.0f;
+    m(0,0) = cosf(a);  m(0,1) = -sinf(a);
+    m(1,0) = sinf(a);  m(1,1) = cosf(a);
+    ASSERT_FLOAT_EQ(extract_yaw(m), PI / 2.0f, 0.01f);
+}
+
+TEST(extract_yaw_neg135)
+{
+    // RotZ(-135°): the default yaw angle
+    Mat4 m = mat4_identity();
+    float a = -135.0f * PI / 180.0f;
+    m(0,0) = cosf(a);  m(0,1) = -sinf(a);
+    m(1,0) = sinf(a);  m(1,1) = cosf(a);
+    ASSERT_FLOAT_EQ(extract_yaw(m), a, 0.01f);
+}
+
+TEST(extract_yaw_180)
+{
+    // RotZ(180°): m(0,0) = -1, m(1,0) = 0
+    Mat4 m = mat4_identity();
+    m(0,0) = -1.0f;  m(0,1) = 0.0f;
+    m(1,0) = 0.0f;   m(1,1) = -1.0f;
+    ASSERT_FLOAT_EQ(extract_yaw(m), PI, 0.01f);
+}
+
 void run_math3d_tests()
 {
     RUN_TEST(vec4_default_constructor);
@@ -318,4 +390,12 @@ void run_math3d_tests()
     RUN_TEST(screen_to_world_normalized);
     RUN_TEST(screen_to_world_rotated);
     RUN_TEST(screen_to_world_perpendicular);
+    RUN_TEST(yaw_flip_z_up);
+    RUN_TEST(yaw_flip_z_down);
+    RUN_TEST(yaw_flip_z_exact_zero);
+    RUN_TEST(yaw_flip_z_barely_negative);
+    RUN_TEST(extract_yaw_identity);
+    RUN_TEST(extract_yaw_90);
+    RUN_TEST(extract_yaw_neg135);
+    RUN_TEST(extract_yaw_180);
 }
