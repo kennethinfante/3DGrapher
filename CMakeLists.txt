@@ -38,8 +38,14 @@ set(ASSETS_cg)
 
 fxconv_declare_assets(${ASSETS} ${ASSETS_fx} ${ASSETS_cg} WITH_METADATA)
 
+option(DEBUG_KEYS "Show debug info on screen" OFF)
+
 add_executable(3DGrapherKen ${SOURCES} ${ASSETS} ${ASSETS_${FXSDK_PLATFORM}})
 target_compile_options(3DGrapherKen PRIVATE -Wall -Os)
+
+if(DEBUG_KEYS)
+  target_compile_definitions(3DGrapherKen PRIVATE DEBUG_KEYS)
+endif()
 target_compile_options(3DGrapherKen PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-nostdinc++ -fno-rtti -fno-exceptions>)
 target_link_libraries(3DGrapherKen Gint::Gint)
 

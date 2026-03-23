@@ -292,6 +292,9 @@ bool Grapher::Input()
 // #else
 // fx-9750GIII: Blocking input (one action per keypress)
 key_event_t ev = getkey();
+#ifdef DEBUG_KEYS
+debugLastKey = ev.key;
+#endif
 
 //first see if a UI event has occured
 UIOverlay.Input(&ev, func);
@@ -584,6 +587,15 @@ void Grapher::Display()
 #endif
 
 	UIOverlay.Display();
+
+#ifdef DEBUG_KEYS
+	{
+		drect(0, 0, 200, 22, C_WHITE);
+		char dbg[48];
+		sprintf(dbg, "K:%04X", debugLastKey);
+		dtext(1, 1, C_BLACK, dbg);
+	}
+#endif
 
 	gRenderer->UpdateScreen();
 }

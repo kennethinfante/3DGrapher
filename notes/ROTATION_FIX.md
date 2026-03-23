@@ -134,3 +134,17 @@ Let me show what each key uses:
 |DOWN |	atan2(m(1,0), m(0,0)) yaw extraction (same) |
 
 RIGHT/LEFT don't need atan2 because they just spin around world Z — no decomposition needed. UP/DOWN don't need the flip detection because the atan2 extraction already reflects the true orientation including any flip.
+
+```
+Q:
+Proceed with testable functions
+```
+
+math3d.h/cpp — two new testable functions:
+
+* yaw_flip(inv) — returns +1 or -1 based on whether Z points up or down on screen
+* extract_yaw(m) — extracts effective yaw from the matrix via atan2
+
+Grapher.cpp — arrow keys now use these functions instead of inline logic and rotHist
+
+test_math3d.cpp — 8 new tests covering both functions (boundary cases, standard angles, edge case at exactly 0)

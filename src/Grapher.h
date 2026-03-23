@@ -30,6 +30,10 @@ class Grapher : public GameStatus
 
 	bool projectionDirty;
 
+#ifdef DEBUG_KEYS
+	int debugLastKey;
+#endif
+
 	bool AutoZoom();
 
 public:
